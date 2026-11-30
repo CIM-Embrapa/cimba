@@ -83,3 +83,26 @@ def test_demo_gera_json_valido(tmp_path):
     j = json.loads((tmp_path / "mercado-interno" / "polos" / "teste.json").read_text(encoding="utf-8"))
     assert len(j["anos"]) == len(j["series"]["produtividade"]) and j["meta"]["demo"] is True
     assert j["indice_base100"]["anos"][0] == j["indice_base100"]["ano_base"]
+
+
+def test_importar_planilha_e_ler_csv(tmp_path, monkeypatch):
+    import openpyxl
+    from pipeline import config
+    monkeypatch.setattr(config, "REF", tmp_path)
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = "Polos"
+    ws.append(["Nome polo", "UF", "Código IBGE UF", "Município", "Código IBGE Município"])
+    ws.append(["Transamazônica ", "PA", 15, " Altamira ", None])
+    ws.append(["Linhares", "ES", 32, "Linhares", 3203205])
+    c = wb.create_sheet("Conversões")
+    c.append(["Cultura", "cx", "kg"])
+    c.append(["Banana Nanica", 1, 22])
+    xlsx = tmp_path / "p.xlsx"
+    wb.save(xlsx)
+    referencia.importar_planilha(xlsx)
+    assert (tmp_path / "conversoes.csv").exists()
+    polos = referencia.carregar_polos()
+    assert list(polos["polo"]) == ["Sudoeste Paraense", "Linhares"]        # renomeado e sem espaços
+    assert polos.at[0, "municipio"] == "Altamira" and pd.isna(polos.at[0, "cod_municipio"])
+    assert polos.at[1, "cod_municipio"] == "3203205" and polos.at[1, "slug"] == "linhares"

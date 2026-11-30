@@ -5,3 +5,6 @@ data/tidy/
 data/raw/sidra/
 data/raw/comex/
 data/raw/faostat/
+
+# a planilha de trabalho fica só no seu computador
+data/referencia/*.xlsx
