@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+data/tidy/
+data/raw/sidra/
+data/raw/comex/
+data/raw/faostat/
