@@ -4,7 +4,7 @@ import pandas as pd
 from .. import config
 
 BASE = ["area_destinada", "area_colhida", "quantidade", "vbp"]
-COM_VARIACAO = ["area_colhida", "quantidade_mil_t", "produtividade", "vbp_milhoes"]
+COM_VARIACAO = ["area_destinada", "area_colhida", "quantidade_mil_t", "produtividade", "vbp_milhoes"]
 
 
 def agregar_polos(muni: pd.DataFrame, polos: pd.DataFrame) -> pd.DataFrame:
@@ -13,10 +13,11 @@ def agregar_polos(muni: pd.DataFrame, polos: pd.DataFrame) -> pd.DataFrame:
     return m.groupby(["slug", "ano"], as_index=False)[BASE].sum(min_count=1)
 
 
-def painel(df: pd.DataFrame) -> pd.DataFrame:
-    """df: uma linha por ano com as variáveis BASE. Devolve painel com todos os anos e as derivadas."""
+def painel(df: pd.DataFrame, ate=None) -> pd.DataFrame:
+    """df: uma linha por ano com as variáveis BASE. Devolve painel com todos os anos e as derivadas.
+    ate: força o painel a ir pelo menos até esse ano (anos sem dado ficam ausentes)."""
     d = df.set_index("ano").sort_index()
-    d = d.reindex(range(int(d.index.min()), int(d.index.max()) + 1))
+    d = d.reindex(range(int(d.index.min()), max(int(d.index.max()), int(ate or 0)) + 1))
     d.index.name = "ano"
     for c in BASE:
         if c not in d:
@@ -30,13 +31,12 @@ def painel(df: pd.DataFrame) -> pd.DataFrame:
     return d
 
 
-def indice_base100(serie: pd.Series, janela: int = config.JANELA_INDICE):
+def indice_base100(serie: pd.Series, janela: int = config.JANELA_INDICE, ultimo=None):
     """Base fixa: valor do (último ano − janela) = 100. Devolve None se não houver base válida."""
-    ultimo = serie.last_valid_index()
+    ultimo = ultimo if ultimo is not None else serie.last_valid_index()
     if ultimo is None:
         return None
     ano_base = ultimo - janela
     if ano_base not in serie.index or not serie.loc[ano_base] > 0:
         return None
-    janela_s = serie.loc[ano_base:ultimo]
-    return janela_s / serie.loc[ano_base] * 100
+    return serie.loc[ano_base:ultimo] / serie.loc[ano_base] * 100

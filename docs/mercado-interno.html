@@ -1,34 +1,20 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>CIMBA · Mercado Interno</title>
-  <link rel="stylesheet" href="css/estilo.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mercado Interno · CIMBA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilo.css">
 </head>
 <body>
-  <header class="topo"><strong>CIMBA</strong><span id="selo-atualizacao"></span></header>
-  <div id="aviso-demo" class="aviso" hidden>Dados de demonstração (fictícios). Rode o pipeline sem <code>--demo</code> para ver dados reais.</div>
-  <main>
-    <nav id="subnav" class="subnav" aria-label="Brasil e polos"></nav>
-    <h1 id="titulo">Mercado Interno</h1>
-    <section id="kpis" class="kpis"></section>
-    <section class="card">
-      <h2>Volume produzido e produtividade</h2>
-      <div id="grafico-serie" class="grafico" role="img" aria-label="Série histórica de volume e produtividade"></div>
-    </section>
-    <div class="grade">
-      <section class="card"><h2 id="titulo-indice">Evolução da área e do volume</h2><div id="grafico-indice" class="grafico"></div></section>
-      <section class="card" id="card-ranking"><h2>Principais municípios</h2><div id="grafico-ranking" class="grafico"></div></section>
-    </div>
-    <section class="card">
-      <h2>Resumo por ano</h2>
-      <table id="tabela"></table>
-      <p class="fonte" id="fonte"></p>
-    </section>
-    <div id="erro" class="erro" hidden></div>
-  </main>
-  <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
-  <script type="module" src="js/paginas/mercado-interno.js"></script>
+<header id="navbar"></header>
+<div id="cabecalho"></div>
+<div id="subnav"></div>
+<main class="pagina"><div class="container" id="conteudo"><p class="vazio">Carregando…</p></div></main>
+<footer id="rodape"></footer>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+<script type="module" src="js/paginas/mercado-interno.js"></script>
 </body>
 </html>

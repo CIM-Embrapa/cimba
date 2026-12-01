@@ -6,7 +6,7 @@ RAW = ROOT / "data" / "raw"
 REF = ROOT / "data" / "referencia"
 OUT = ROOT / "docs" / "data"          # pasta publicada pelo GitHub Pages
 
-PLANILHA = REF / "Referencias_Observatorio_da_Banana_v3.xlsx"
+PLANILHA = REF / "Polos.xlsx"          # uma aba por polo; fica só no seu computador
 
 # --- SIDRA / PAM (IBGE) ---------------------------------------------------
 SIDRA_TABELA = "1613"
@@ -26,6 +26,8 @@ ANOS_POR_PEDIDO = 10            # evita estourar o limite de ~100 mil valores da
 JANELA_INDICE = 15              # índice base 100: base = último ano − 15
 
 # --- Polos -----------------------------------------------------------------
+# Linhas cuja observação contém estes termos são excluídas (critério "Distante" da aba Critérios)
+EXCLUIR_OBSERVACOES = ("distante",)
 # A planilha ainda usa nomes antigos; aqui eles são mapeados para os nomes do protótipo.
 RENOMEAR_POLOS = {
     "Transamazônica": "Sudoeste Paraense",

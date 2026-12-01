@@ -85,24 +85,33 @@ def test_demo_gera_json_valido(tmp_path):
     assert j["indice_base100"]["anos"][0] == j["indice_base100"]["ano_base"]
 
 
-def test_importar_planilha_e_ler_csv(tmp_path, monkeypatch):
+def test_codigo_ibge_valido():
+    assert referencia.codigo_ibge_valido("3550308")        # São Paulo
+    assert referencia.codigo_ibge_valido("5203906")        # Buriti Alegre
+    assert not referencia.codigo_ibge_valido("3550309") and not referencia.codigo_ibge_valido("123")
+
+
+def test_importar_planilha_uma_aba_por_polo(tmp_path, monkeypatch):
     import openpyxl
     from pipeline import config
     monkeypatch.setattr(config, "REF", tmp_path)
     wb = openpyxl.Workbook()
-    ws = wb.active
-    ws.title = "Polos"
-    ws.append(["Nome polo", "UF", "Código IBGE UF", "Município", "Código IBGE Município"])
-    ws.append(["Transamazônica ", "PA", 15, " Altamira ", None])
-    ws.append(["Linhares", "ES", 32, "Linhares", 3203205])
-    c = wb.create_sheet("Conversões")
-    c.append(["Cultura", "cx", "kg"])
-    c.append(["Banana Nanica", 1, 22])
+    wb.active.title = "Polos"                                   # aba de links: deve ser ignorada
+    wb.active.append(["Linhares"])
+    wb.create_sheet("Critérios").append(["Critérios para exclusão:"])
+    cab = ["Nome polo", "UF", "Município", "Código IBGE Município", "Observação (vizinhos limítrofes)"]
+    a = wb.create_sheet("Sudoeste Paraense")
+    a.append(cab)
+    a.append(["Transamazônica ", "PA", " Altamira ", "1500602", None])
+    a.append(["Transamazônica", "PA", "Longe", 1500000, "Distante"])
+    b = wb.create_sheet("Linhares")
+    b.append(cab)
+    b.append(["Linhares", "ES", "Linhares", 3203205, None])
     xlsx = tmp_path / "p.xlsx"
     wb.save(xlsx)
     referencia.importar_planilha(xlsx)
-    assert (tmp_path / "conversoes.csv").exists()
     polos = referencia.carregar_polos()
-    assert list(polos["polo"]) == ["Sudoeste Paraense", "Linhares"]        # renomeado e sem espaços
-    assert polos.at[0, "municipio"] == "Altamira" and pd.isna(polos.at[0, "cod_municipio"])
-    assert polos.at[1, "cod_municipio"] == "3203205" and polos.at[1, "slug"] == "linhares"
+    assert list(polos["municipio"]) == ["Altamira", "Linhares"]            # 'Distante' fora, espaços limpos
+    assert list(polos["polo"]) == ["Sudoeste Paraense", "Linhares"]        # renomeado
+    assert list(polos["cod_municipio"]) == ["1500602", "3203205"]
+    assert (tmp_path / "polos_excluidos.csv").exists()

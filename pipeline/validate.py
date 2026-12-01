@@ -9,7 +9,10 @@ class ErroValidacao(Exception):
 
 def validar(dados: dict, polos: pd.DataFrame):
     erros = []
-    for nivel, df in dados.items():
+    for nivel in ("br", "uf", "mun"):
+        df = dados.get(nivel)
+        if df is None or df.empty:
+            continue
         for c in metrics.BASE:
             if (df[c] < 0).any():
                 erros.append(f"[{nivel}] valores negativos em {c}")

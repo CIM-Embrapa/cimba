@@ -35,23 +35,68 @@ def _limpar_polos(df: pd.DataFrame) -> pd.DataFrame:
     return df[["polo", "slug", "uf", "municipio", "cod_municipio"]].reset_index(drop=True)
 
 
+def codigo_ibge_valido(cod) -> bool:
+    """Confere o dígito verificador do código de município do IBGE (7 dígitos)."""
+    cod = str(cod)
+    if not (cod.isdigit() and len(cod) == 7):
+        return False
+    soma = 0
+    for d, peso in zip(cod[:6], (1, 2, 1, 2, 1, 2)):
+        soma += sum(int(x) for x in str(int(d) * peso))
+    return int(cod[6]) == (10 - soma % 10) % 10
+
+
 def importar_planilha(planilha=None):
-    """Lê o .xlsx (abas Polos e Conversões) e grava data/referencia/polos.csv e conversoes.csv.
-    Rode uma vez, e de novo sempre que alterar a planilha."""
+    """Lê o Polos.xlsx (uma aba por polo) e grava data/referencia/polos.csv.
+    Linhas marcadas como 'Distante' na observação são excluídas (critério da aba Critérios)
+    e listadas em polos_excluidos.csv. Rode de novo sempre que alterar a planilha."""
     planilha = planilha or config.PLANILHA
     if not planilha.exists():
         raise FileNotFoundError(
-            f"Planilha não encontrada em {planilha}. Copie 'Referencias_Observatorio_da_Banana_v3.xlsx' "
-            "para a pasta data/referencia/ (ela não vai para o GitHub)."
+            f"Planilha não encontrada em {planilha}. Copie 'Polos.xlsx' para a pasta data/referencia/ "
+            "(ela não vai para o GitHub)."
         )
-    df = pd.read_excel(planilha, sheet_name="Polos", dtype=object).rename(columns={
-        "Nome polo": "polo", "UF": "uf", "Município": "municipio", "Código IBGE Município": "cod_municipio",
-    })[["polo", "uf", "municipio", "cod_municipio"]]
-    polos = _limpar_polos(df)
+    xl = pd.ExcelFile(planilha)
+    partes = []
+    for aba in xl.sheet_names:
+        df = xl.parse(aba, dtype=object)
+        df.columns = [str(c).strip() for c in df.columns]
+        if not {"Nome polo", "UF", "Município", "Código IBGE Município"} <= set(df.columns):
+            continue                                   # abas "Polos" (links) e "Critérios" não entram
+        obs = [c for c in df.columns if c.startswith("Observação")]
+        df["observacao"] = df[obs].astype("string").fillna("").agg(" | ".join, axis=1).str.strip(" |") if obs else ""
+        partes.append(df.rename(columns={"Nome polo": "polo", "UF": "uf", "Município": "municipio",
+                                         "Código IBGE Município": "cod_municipio"}))
+    if not partes:
+        raise ValueError("Nenhuma aba com as colunas 'Nome polo', 'UF', 'Município' e 'Código IBGE Município'.")
+    bruto = pd.concat(partes, ignore_index=True)
+    bruto = bruto.dropna(subset=["polo", "municipio"])
+    excluir = bruto["observacao"].str.casefold().str.contains("|".join(config.EXCLUIR_OBSERVACOES), na=False)
+    polos = _limpar_polos(bruto.loc[~excluir, ["polo", "uf", "municipio", "cod_municipio"]].copy())
+    excluidos = _limpar_polos(bruto.loc[excluir, ["polo", "uf", "municipio", "cod_municipio"]].copy())
+
+    # conferências (avisos; nada é descartado por causa delas)
+    invalidos = polos[polos["cod_municipio"].notna() & ~polos["cod_municipio"].map(
+        lambda c: codigo_ibge_valido(c) if c else False)]
+    if len(invalidos):
+        print(f"[AVISO] {len(invalidos)} código(s) IBGE com dígito verificador inválido: "
+              + ", ".join(f"{r.municipio}/{r.uf} ({r.cod_municipio})" for r in invalidos.itertuples()))
+    dup = polos[polos.duplicated("cod_municipio", keep=False) & polos["cod_municipio"].notna()]
+    if len(dup):
+        print("[AVISO] município em mais de um polo: " + ", ".join(sorted(set(dup["municipio"]))))
+    sem_cod = int(polos["cod_municipio"].isna().sum())
+    if sem_cod:
+        print(f"[AVISO] {sem_cod} município(s) sem código IBGE (serão completados na execução com dados reais)")
+
     config.REF.mkdir(parents=True, exist_ok=True)
     polos.to_csv(config.REF / "polos.csv", index=False)
-    pd.read_excel(planilha, sheet_name="Conversões").to_csv(config.REF / "conversoes.csv", index=False)
-    print(f"polos.csv ({len(polos)} municípios, {polos['polo'].nunique()} polos) e conversoes.csv gravados em {config.REF}")
+    excl_arq = config.REF / "polos_excluidos.csv"
+    if len(excluidos):
+        excluidos.to_csv(excl_arq, index=False)
+    elif excl_arq.exists():
+        excl_arq.unlink()
+    print(f"polos.csv gravado: {len(polos)} municípios em {polos['polo'].nunique()} polos; "
+          f"{len(excluidos)} excluído(s) como 'Distante'" + (f" ({excl_arq.name})" if len(excluidos) else ""))
     return polos
 
 
@@ -103,8 +148,10 @@ def preparar(demo: bool = False) -> pd.DataFrame:
         vazios = polos["cod_municipio"].isna()
         polos.loc[vazios, "cod_municipio"] = [f"9{i:06d}" for i in range(vazios.sum())]
     else:
-        polos, pend = completar_codigos(polos, baixar_municipios_ibge())
-        polos.to_csv(config.REF / "polos.csv", index=False)      # guarda os códigos encontrados
+        pend = polos.iloc[0:0]
+        if polos["cod_municipio"].isna().any():
+            polos, pend = completar_codigos(polos, baixar_municipios_ibge())
+            polos.to_csv(config.REF / "polos.csv", index=False)      # guarda os códigos encontrados
         pend_arq = config.REF / "polos_pendencias.csv"
         if len(pend):
             pend.to_csv(pend_arq, index=False)

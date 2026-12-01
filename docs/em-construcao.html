@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Em construção · CIMBA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<header id="navbar"></header>
+<main class="pagina"><div class="container vazio" id="conteudo"></div></main>
+<footer id="rodape"></footer>
+<script type="module">
+import { montarNavbar } from './js/componentes/navbar.js';
+import { montarRodape } from './js/componentes/rodape.js';
+import { escapar } from './js/formatadores.js';
+const secao = new URLSearchParams(location.search).get('secao') || 'Esta seção';
+montarNavbar('');
+document.getElementById('conteudo').innerHTML =
+  `<h2>${escapar(secao)} · em construção</h2><p>Esta tela será publicada nas próximas etapas.</p><p><a class="link-forte" href="index.html">← Voltar ao início</a></p>`;
+montarRodape();
+</script>
+</body>
+</html>

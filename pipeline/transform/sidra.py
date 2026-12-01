@@ -23,10 +23,13 @@ def parse_pagina(pagina: list) -> pd.DataFrame:
     k_cod, k_nome = inv[rotulo_local], inv[rotulo_local.replace(" (Código)", "")]
     k_var, k_ano = inv["Variável (Código)"], inv["Ano (Código)"]
     df = pd.DataFrame(pagina[1:])
+    nome = df[k_nome]
+    if nivel == "mun":                       # o SIDRA devolve "Município - UF"
+        nome = nome.str.replace(r" - [A-Z]{2}$", "", regex=True)
     out = pd.DataFrame({
         "nivel": nivel,
         "codigo": df[k_cod].astype(str),
-        "nome": df[k_nome],
+        "nome": nome,
         "ano": df[k_ano].astype(int),
         "variavel": df[k_var].astype(str).map(config.SIDRA_VARIAVEIS),
         "valor": converter_valor(df["V"]),

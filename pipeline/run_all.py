@@ -7,6 +7,7 @@ import argparse
 from . import referencia, demo
 from .extract import sidra as extrai_sidra
 from .transform import sidra as trata_sidra
+from .extract import malha_ufs
 from .export import mercado_interno
 from .validate import validar
 
@@ -33,6 +34,12 @@ def main(argv=None):
 
     print("4/4 Gravando JSON…")
     mercado_interno.gerar(dados, polos, demo=args.demo)
+
+    if not args.demo:
+        try:
+            malha_ufs.baixar()
+        except Exception as e:
+            print(f"[AVISO] não consegui baixar o contorno dos estados ({e}). Veja o LEIAME (seção 'Mapas').")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,55 @@
+// Constantes do site (menu, polos, cores, métricas). Mudou o protótipo? Ajuste aqui.
+export const NOME_SITE = 'CIMBA';
+export const NOME_COMPLETO = 'Centro de Inteligência e Mercado da Banana';
+
+export const MENU = [
+  { id: 'inicio', rotulo: 'Início', href: 'index.html' },
+  { id: 'mapa', rotulo: 'Mapa', href: 'em-construcao.html?secao=Mapa' },
+  { id: 'mercado-interno', rotulo: 'Mercado Interno', href: 'mercado-interno.html' },
+  { id: 'mercado-externo', rotulo: 'Mercado Externo', href: 'em-construcao.html?secao=Mercado%20Externo' },
+  { id: 'mercado-trabalho', rotulo: 'Mercado de Trabalho', href: 'em-construcao.html?secao=Mercado%20de%20Trabalho' },
+  { id: 'cotacao', rotulo: 'Cotação', href: 'em-construcao.html?secao=Cota%C3%A7%C3%A3o' },
+  { id: 'sobre', rotulo: 'Sobre', href: 'sobre.html' },
+  { id: 'explorar', rotulo: 'Explorar', href: 'em-construcao.html?secao=Explorar' },
+];
+
+// Polos do protótipo (a ordem é a do submenu). slug = nome do arquivo em data/mercado-interno/polos/
+export const POLOS = [
+  { slug: 'baixo-sul-baiano', nome: 'Baixo Sul Baiano', estado: 'Bahia', cor: '#74b959' },
+  { slug: 'bom-jesus-da-lapa', nome: 'Bom Jesus da Lapa', estado: 'Bahia', cor: '#00979c' },
+  { slug: 'centro-goiano', nome: 'Centro Goiano', estado: 'Goiás', cor: '#a3ccee' },
+  { slug: 'delfinopolis', nome: 'Delfinópolis', estado: 'Minas Gerais', cor: '#f5a033' },
+  { slug: 'linhares', nome: 'Linhares', estado: 'Espírito Santo', cor: '#7b5ea7' },
+  { slug: 'norte-de-minas-gerais', nome: 'Norte de Minas Gerais', estado: 'Minas Gerais', cor: '#4a96d2' },
+  { slug: 'norte-de-santa-catarina', nome: 'Norte de Santa Catarina', estado: 'Santa Catarina', cor: '#ffcd1c' },
+  { slug: 'sudoeste-paraense', nome: 'Sudoeste Paraense', estado: 'Pará', cor: '#8a4b14' },
+  { slug: 'vale-do-ribeira', nome: 'Vale do Ribeira', estado: 'São Paulo', cor: '#00773d' },
+  { slug: 'vale-do-sao-francisco', nome: 'Vale do São Francisco', estado: 'Bahia e Pernambuco', cor: '#b5517b' },
+];
+export const COR_POLO = Object.fromEntries(POLOS.map((p) => [p.slug, p.cor]));
+export const COR_FORA_DOS_POLOS = '#8e8e8d';
+
+// Cores dos gráficos (grafico/1..5 do Figma)
+export const COR = { verde: '#00773d', azulMedio: '#4a96d2', banana: '#ffcd1c', verdeClaro: '#74b959', azul: '#004993' };
+export const CLASSES_MAPA = ['#d9eadf', '#a6cdb5', '#74b08c', '#3f9467', '#00773d'];   // menor -> maior
+export const SEM_DADO_MAPA = '#f2f2f2';
+
+// Métricas do Mercado Interno (ids = chaves dos JSON gerados pelo pipeline)
+export const METRICAS = {
+  area_destinada: { rotulo: 'Área plantada', unidade: 'ha', decimais: 0, cor: COR.verde, longo: 'hectares' },
+  area_colhida: { rotulo: 'Área colhida', unidade: 'ha', decimais: 0, cor: COR.verdeClaro, longo: 'hectares' },
+  produtividade: { rotulo: 'Produtividade', unidade: 't/ha', decimais: 1, cor: COR.banana, longo: 't/ha' },
+  quantidade_mil_t: { rotulo: 'Volume produzido', unidade: 'mil t', decimais: 0, cor: COR.azul, longo: 'mil toneladas' },
+  vbp_milhoes: { rotulo: 'VBP', unidade: 'R$ milhões', decimais: 0, cor: COR.azulMedio, longo: 'R$ milhões' },
+};
+
+export const UF = {
+  RO: ['11', 'Rondônia'], AC: ['12', 'Acre'], AM: ['13', 'Amazonas'], RR: ['14', 'Roraima'], PA: ['15', 'Pará'],
+  AP: ['16', 'Amapá'], TO: ['17', 'Tocantins'], MA: ['21', 'Maranhão'], PI: ['22', 'Piauí'], CE: ['23', 'Ceará'],
+  RN: ['24', 'Rio Grande do Norte'], PB: ['25', 'Paraíba'], PE: ['26', 'Pernambuco'], AL: ['27', 'Alagoas'],
+  SE: ['28', 'Sergipe'], BA: ['29', 'Bahia'], MG: ['31', 'Minas Gerais'], ES: ['32', 'Espírito Santo'],
+  RJ: ['33', 'Rio de Janeiro'], SP: ['35', 'São Paulo'], PR: ['41', 'Paraná'], SC: ['42', 'Santa Catarina'],
+  RS: ['43', 'Rio Grande do Sul'], MS: ['50', 'Mato Grosso do Sul'], MT: ['51', 'Mato Grosso'],
+  GO: ['52', 'Goiás'], DF: ['53', 'Distrito Federal'],
+};
+export const SIGLA_POR_CODIGO = Object.fromEntries(Object.entries(UF).map(([s, [c]]) => [c, s]));
