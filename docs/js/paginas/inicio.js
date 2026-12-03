@@ -34,7 +34,7 @@ document.getElementById('conteudo').innerHTML = `
   <section class="secao eixos"><div class="container">
     <p class="kicker">Eixos de informação</p>
     <h2>Explore por tema</h2>
-    <p class="lead">Quatro eixos organizam os indicadores do CIMBA.</p>
+    <p class="lead">Quatro eixos para entender a bananicultura.</p>
     <div class="eixos-grade">${EIXOS.map(([n, t, d, h]) => `
       <a class="eixo" href="${h}"><span class="n">${n}</span><span class="barra"></span><h3>${t}</h3><p>${d}</p><span class="ver">Ver →</span></a>`).join('')}
     </div>

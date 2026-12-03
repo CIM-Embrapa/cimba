@@ -1,5 +1,5 @@
 // Constantes do site (menu, polos, cores, métricas). Mudou o protótipo? Ajuste aqui.
-export const NOME_SITE = 'CIMBA';
+export const CIMBA = 'CIMBA';
 export const NOME_COMPLETO = 'Centro de Inteligência e Mercado da Banana';
 
 export const MENU = [
