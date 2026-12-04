@@ -6,7 +6,7 @@ import { montarKpis } from '../componentes/kpis.js';
 import { cartao, caixaGrafico } from '../componentes/cartao.js';
 import { tabelaResumo } from '../componentes/tabela-resumo.js';
 import { getJSON } from '../api.js';
-import { METRICAS, UF, POLOS } from '../config-site.js';
+import { METRICAS, UF } from '../config-site.js';
 import { ultimos, escapar, nf } from '../formatadores.js';
 import { desenharComparativo } from '../charts/comparativo-log.js';
 import { desenharIndice } from '../charts/indice-linhas.js';
@@ -30,7 +30,7 @@ let manifest = null; let brasil = null; let ufs = null; let polosSerie = null; l
 const PERIODOS = [[10, 'Últimos 10 anos'], [15, 'Últimos 15 anos'], [20, 'Últimos 20 anos'], [0, 'Todo o período']];
 
 async function iniciar() {
-  if (slugPolo) return telaPolo();
+  if (slugPolo) return (await import('./polo.js')).iniciarPolo(slugPolo);
   try {
     [manifest, brasil] = await Promise.all([getJSON('manifest.json'), getJSON('mercado-interno/brasil.json')]);
   } catch (e) {
@@ -190,15 +190,6 @@ function atualizarPolos() {
   const anos = polosSerie.anos.slice(polosSerie.anos.length - n);
   const polos = polosSerie.polos.map((p) => ({ slug: p.slug, nome: p.nome, valores: p.quantidade_mil_t.slice(p.quantidade_mil_t.length - n) }));
   desenharLinhasPolos('g-polos', anos, polos);
-}
-
-function telaPolo() {
-  const polo = POLOS.find((p) => p.slug === slugPolo);
-  montarCabecalho({ caminho: [{ rotulo: 'Mercado Interno', href: 'mercado-interno.html' }], atual: polo ? polo.nome : 'Polo',
-    titulo: `Mercado Interno · ${polo ? polo.nome : 'Polo'}`, subtitulo: polo ? polo.estado : '' });
-  raiz.innerHTML = `<div class="vazio"><h2>Tela do polo em construção</h2>
-    <p>Os indicadores de cada polo serão publicados na próxima etapa.</p>
-    <p><a class="link-forte" href="mercado-interno.html">← Voltar ao Brasil</a></p></div>`;
 }
 
 iniciar();

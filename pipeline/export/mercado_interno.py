@@ -60,12 +60,14 @@ def montar_json(d: pd.DataFrame, meta=None, ranking=None, ano_final=None):
     return out
 
 
-def _ranking(muni: pd.DataFrame, cods, ano: int, n: int = 15):
+def _ranking(muni: pd.DataFrame, cods, ano: int, n: int = 30):
+    """Municípios do polo no último ano, com as cinco métricas (o front reordena pela métrica escolhida)."""
     m = muni[(muni["codigo"].isin(cods)) & (muni["ano"] == ano)].copy()
     m = m.dropna(subset=["quantidade"]).sort_values("quantidade", ascending=False).head(n)
     m["produtividade"] = m["quantidade"] / m["area_colhida"].where(m["area_colhida"] > 0)
-    return [{"codigo": r.codigo, "nome": r.nome, "quantidade_mil_t": valor(r.quantidade / 1000),
-             "area_colhida": valor(r.area_colhida), "produtividade": valor(r.produtividade)}
+    return [{"codigo": r.codigo, "nome": r.nome, "area_destinada": valor(r.area_destinada),
+             "area_colhida": valor(r.area_colhida), "produtividade": valor(r.produtividade),
+             "quantidade_mil_t": valor(r.quantidade / 1000), "vbp_milhoes": valor(r.vbp / 1000)}
             for r in m.itertuples()]
 
 

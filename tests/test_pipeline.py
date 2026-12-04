@@ -115,3 +115,13 @@ def test_importar_planilha_uma_aba_por_polo(tmp_path, monkeypatch):
     assert list(polos["polo"]) == ["Sudoeste Paraense", "Linhares"]        # renomeado
     assert list(polos["cod_municipio"]) == ["1500602", "3203205"]
     assert (tmp_path / "polos_excluidos.csv").exists()
+
+
+def test_polo_tem_ranking_com_as_cinco_metricas():
+    import json
+    from pathlib import Path
+    arq = next(Path("docs/data/mercado-interno/polos").glob("*.json"))
+    r = json.loads(arq.read_text(encoding="utf-8"))["ranking_municipios"]
+    assert r, "polo sem ranking"
+    for k in ("area_destinada", "area_colhida", "produtividade", "quantidade_mil_t", "vbp_milhoes"):
+        assert k in r[0]
