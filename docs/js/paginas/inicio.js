@@ -12,8 +12,8 @@ const EIXOS = [
 montarNavbar('inicio');
 document.getElementById('conteudo').innerHTML = `
   <section class="hero"><div class="container">
-    <h1>${NOME_COMPLETO}</h1>
-    <p>Informação estratégica para a tomada de decisão na bananicultura.</p>
+    <h1>CIMBA</h1>
+    <p>${NOME_COMPLETO}</p>
   </div></section>
 
   <section class="secao"><div class="container projeto">
