@@ -5,6 +5,7 @@ Cada resposta é guardada em data/raw/sidra/ para poder retomar sem baixar tudo 
 """
 import json
 import time
+from concurrent.futures import ThreadPoolExecutor
 import requests
 from .. import config
 
@@ -58,15 +59,23 @@ def _pedido(nome: str, territorio: str, anos, cod_produto: str, reaproveitar: bo
     return dados
 
 
-def baixar_tudo(cod_produto: str, ano_final: int, reaproveitar: bool = False):
+def baixar_tudo(cod_produto: str, ano_final: int, reaproveitar: bool = False, paralelos: int = 4):
+    """Baixa Brasil, UFs e municípios. Os pedidos de municípios (~160, cada um com ~30 s de resposta
+    do IBGE) rodam `paralelos` de cada vez, para o processo não levar horas."""
     anos = list(range(config.ANO_INICIO, ano_final + 1))
     blocos = [anos[i:i + config.ANOS_POR_PEDIDO] for i in range(0, len(anos), config.ANOS_POR_PEDIDO)]
     paginas = [
         _pedido("brasil", "n1/all", anos, cod_produto, reaproveitar),
         _pedido("uf", "n3/all", anos, cod_produto, reaproveitar),
     ]
-    for uf in UFS:
-        for bloco in blocos:
-            print(f"  SIDRA municípios: UF {uf}, {bloco[0]}–{bloco[-1]}")
-            paginas.append(_pedido(f"mun_{uf}_{bloco[0]}", f"n6/in n3 {uf}", bloco, cod_produto, reaproveitar))
+    tarefas = [(uf, bloco) for uf in UFS for bloco in blocos]
+
+    def baixar(i_tarefa):
+        i, (uf, bloco) = i_tarefa
+        pagina = _pedido(f"mun_{uf}_{bloco[0]}", f"n6/in n3 {uf}", bloco, cod_produto, reaproveitar)
+        print(f"  SIDRA municípios [{i}/{len(tarefas)}]: UF {uf}, {bloco[0]}–{bloco[-1]}", flush=True)
+        return pagina
+
+    with ThreadPoolExecutor(max_workers=paralelos) as ex:
+        paginas.extend(ex.map(baixar, enumerate(tarefas, 1)))   # map mantém a ordem original
     return paginas

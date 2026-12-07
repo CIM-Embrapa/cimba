@@ -147,3 +147,13 @@ def test_so_se_novo_nao_baixa_quando_ano_ja_publicado(monkeypatch):
     monkeypatch.setattr(run_all.extrai_sidra, "baixar_tudo", nao_chamar)
     monkeypatch.setattr(run_all.referencia, "preparar", nao_chamar)
     assert run_all.main(["--so-se-novo"]) is False
+
+
+def test_quantidade_antes_de_2001_vira_ausente():
+    """Até 2000 a banana era medida em mil cachos: não pode entrar na série em toneladas."""
+    pag = [{"D1C": "Brasil (Código)", "D1N": "Brasil", "D2C": "Variável (Código)", "D2N": "Variável",
+            "D3C": "Ano (Código)", "D3N": "Ano", "V": "Valor"},
+           {"D1C": "1", "D1N": "Brasil", "D2C": "214", "D2N": "q", "D3C": "2000", "D3N": "2000", "V": "566336"},
+           {"D1C": "1", "D1N": "Brasil", "D2C": "214", "D2N": "q", "D3C": "2001", "D3N": "2001", "V": "6177293"}]
+    df = t.parse_pagina(pag).set_index("ano")["valor"]
+    assert np.isnan(df.loc[2000]) and df.loc[2001] == 6177293

@@ -20,6 +20,11 @@ SIDRA_VARIAVEIS = {
     "215": "vbp",               # Valor da produção (mil R$, nominal)
 }
 ANO_INICIO = 1974
+# Anos anteriores a estes NÃO são comparáveis e viram "ausente" (ver planilha de referências):
+#  - quantidade: até 2000 a PAM media banana em MIL CACHOS (a API rotula como toneladas);
+#    em toneladas só a partir de 2001 (o salto de ~0,57 mi para ~6,2 mi em 2001 é a troca de unidade).
+#  - vbp: antes de 1994 os valores estão em Cruzeiros/Cruzeiros Reais.
+ANO_INICIO_VARIAVEL = {"quantidade": 2001, "vbp": 1994}
 ANOS_POR_PEDIDO = 10            # evita estourar o limite de ~100 mil valores da API
 
 # --- Derivadas -------------------------------------------------------------

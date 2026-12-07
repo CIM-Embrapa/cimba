@@ -24,6 +24,9 @@ permissions:
 jobs:
   atualizar:
     runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      PYTHONUNBUFFERED: "1"   # mostra o progresso no log em tempo real (sem isso parece travado)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

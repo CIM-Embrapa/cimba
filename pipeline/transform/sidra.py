@@ -34,7 +34,10 @@ def parse_pagina(pagina: list) -> pd.DataFrame:
         "variavel": df[k_var].astype(str).map(config.SIDRA_VARIAVEIS),
         "valor": converter_valor(df["V"]),
     })
-    return out.dropna(subset=["variavel"])
+    out = out.dropna(subset=["variavel"])
+    for var, ano_min in config.ANO_INICIO_VARIAVEL.items():   # séries com troca de unidade/moeda
+        out.loc[(out["variavel"] == var) & (out["ano"] < ano_min), "valor"] = float("nan")
+    return out
 
 
 def para_paineis(paginas: list) -> dict:
@@ -42,8 +45,12 @@ def para_paineis(paginas: list) -> dict:
     cols = list(config.SIDRA_VARIAVEIS.values())
     paineis = {}
     for nivel, g in longo.groupby("nivel"):
-        w = (g.pivot_table(index=["codigo", "nome", "ano"], columns="variavel", values="valor",
-                           aggfunc="first", dropna=False).reset_index())
+        # groupby + unstack: usa só as combinações que existem nos dados. (pivot_table com
+        # dropna=False cruzava todos os códigos x nomes x anos e estourava a memória: >2,8 GB.)
+        # first() mantém NaN quando o IBGE marca o dado como ausente.
+        w = (g.groupby(["codigo", "nome", "ano", "variavel"])["valor"].first()
+              .unstack("variavel").reset_index())
+        w.columns.name = None
         for c in cols:
             if c not in w:
                 w[c] = float("nan")

@@ -22,9 +22,11 @@ def validar(dados: dict, polos: pd.DataFrame):
     # produtividade plausível (t/ha) nos municípios
     m = dados["mun"]
     prod = m["quantidade"] / m["area_colhida"].where(m["area_colhida"] > 0)
+    # Registros isolados implausíveis (erro de digitação na fonte) só geram aviso:
+    # um município num ano não deve impedir a publicação de todo o resto.
     if (prod > 120).any():
-        n = int((prod > 120).sum())
-        erros.append(f"{n} registro(s) municipal(is) com produtividade > 120 t/ha")
+        suspeitos = m.loc[prod > 120, ["nome", "ano"]].astype(str).agg(" ".join, axis=1).tolist()
+        print(f"[AVISO] produtividade > 120 t/ha (provável erro na fonte): {', '.join(suspeitos[:10])}")
     # soma dos polos não pode passar do Brasil
     agreg = metrics.agregar_polos(m, polos).groupby("ano")["quantidade"].sum(min_count=1)
     comp = pd.concat([agreg.rename("polos"), br.set_index("ano")["quantidade"].rename("brasil")], axis=1).dropna()
