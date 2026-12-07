@@ -5,7 +5,7 @@ import { NOME_COMPLETO } from '../config-site.js';
 export function textoSelo(manifest) {
   if (!manifest) return null;
   if (manifest.demo) return { texto: 'Dados de demonstração (fictícios)', demo: true };
-  return { texto: `Dados atualizados em ${dataBR(manifest.gerado_em)} · atualização diária`, demo: false };
+  return { texto: `Dados atualizados em ${dataBR(manifest.gerado_em)} · atualização anual`, demo: false };
 }
 
 /**

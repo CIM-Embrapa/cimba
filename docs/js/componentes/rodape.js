@@ -27,6 +27,6 @@ export function montarRodape(destino = 'rodape') {
         </div>
         <div></div>
       </div>
-      <div class="base">CIMBA · Dados atualizados diariamente</div>
+      <div class="base">CIMBA · Dados atualizados conforme o calendário de cada fonte</div>
     </div>`;
 }

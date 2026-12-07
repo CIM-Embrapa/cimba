@@ -2,12 +2,27 @@ import { montarNavbar } from '../componentes/navbar.js';
 import { montarRodape } from '../componentes/rodape.js';
 import { POLOS, NOME_COMPLETO } from '../config-site.js';
 
+// Textos e ordem seguem a tela "Início" do protótipo no Figma.
 const EIXOS = [
-  ['Eixo 1', 'Mercado Interno', 'Área, produção, produtividade e valor da produção no Brasil, nos estados e nos polos.', 'mercado-interno.html'],
-  ['Eixo 2', 'Mercado Externo', 'Exportações e importações brasileiras de banana, destinos e preços.', 'em-construcao.html?secao=Mercado%20Externo'],
-  ['Eixo 3', 'Mercado de Trabalho', 'Emprego formal e remuneração na cadeia da bananicultura.', 'em-construcao.html?secao=Mercado%20de%20Trabalho'],
-  ['Eixo 4', 'Cotação', 'Preços recebidos pelos produtores nas principais praças.', 'em-construcao.html?secao=Cota%C3%A7%C3%A3o'],
+  ['01', 'Mercado Interno', 'Área, produtividade, volume e valor da produção por região.', 'mercado-interno.html'],
+  ['02', 'Mercado Externo', 'Exportações, importações e o cenário mundial da banana.', 'em-construcao.html?secao=Mercado%20Externo'],
+  ['03', 'Mercado de Trabalho', 'Empregos e salários na cadeia produtiva.', 'em-construcao.html?secao=Mercado%20de%20Trabalho'],
+  ['04', 'Cotação', 'Preços ao produtor, deflacionados, e custos de produção.', 'em-construcao.html?secao=Cota%C3%A7%C3%A3o'],
 ];
+
+const NOTICIAS = [
+  ['img/web/noticia-1.jpg', 'Bananas maduras empilhadas em uma banca', 'Título provisório da notícia em destaque sobre o mercado da banana', '10/11/2026'],
+  ['img/web/noticia-2.jpg', 'Cachos de banana verde sobre folhas de bananeira', 'Título provisório: novidades do setor bananeiro e da pesquisa', '03/11/2026'],
+  ['img/web/noticia-3.jpg', 'Bananas amadurecendo, em tons de verde e amarelo', 'Título provisório: evento ou publicação da Embrapa sobre a banana', '28/10/2026'],
+];
+
+const LINKS = [
+  ['Associações e cooperativas', 'Entidades que representam e organizam os produtores.'],
+  ['Precificação da banana', 'Referências de preço e cotação do mercado.'],
+  ['Cultivares', 'Variedades de banana e suas características.'],
+  ['Projetos de desenvolvimento', 'Iniciativas voltadas ao desenvolvimento da bananicultura.'],
+];
+const EM_CONSTRUCAO = (secao) => `em-construcao.html?secao=${encodeURIComponent(secao)}`;
 
 montarNavbar('inicio');
 document.getElementById('conteudo').innerHTML = `
@@ -17,65 +32,67 @@ document.getElementById('conteudo').innerHTML = `
   </div></section>
 
   <section class="secao"><div class="container projeto">
+    <img class="foto" src="img/web/projeto.jpg" alt="Cacho de banana verde na bananeira" loading="lazy">
     <div>
       <p class="kicker">O projeto</p>
-      <h2>Dados que viram decisão</h2>
-      <p class="corpo">O CIMBA reúne, organiza e atualiza dados de pesquisas nacionais e internacionais sobre o agronegócio da banana, para apoiar produtores, empresários e instituições da fruticultura.</p>
+      <h2>Conhecimento que apoia a decisão no campo e no mercado</h2>
+      <p class="corpo">Texto provisório. O Centro de Inteligência e Mercado da Banana reúne, em um só lugar, informações sobre a produção, o comércio e os preços da banana, para que produtores e empresários da fruticultura acompanhem o setor e planejem seus próximos passos.</p>
       <ul class="pontos">
-        <li><b>Séries históricas</b><span>Evolução de área, produção, produtividade e valor ao longo dos anos.</span></li>
-        <li><b>Visão por polo</b><span>Os principais polos produtores acompanhados de perto.</span></li>
-        <li><b>Atualização automática</b><span>Os dados são recalculados diariamente a partir das fontes oficiais.</span></li>
+        <li><b>Informação reunida</b><span>Dados do Brasil e do mundo em um só lugar.</span></li>
+        <li><b>Visão de mercado</b><span>Preços, exportações e custos lado a lado.</span></li>
+        <li><b>Apoio à decisão</b><span>Painéis claros para quem produz e para quem negocia.</span></li>
       </ul>
-      <a class="link-forte" href="sobre.html">Saiba mais sobre o projeto →</a>
+      <a class="link-forte" href="sobre.html">Saiba mais sobre a nossa metodologia →</a>
     </div>
-    <div class="foto" role="img" aria-label="Bananal"></div>
   </div></section>
 
   <section class="secao eixos"><div class="container">
-    <p class="kicker">Eixos de informação</p>
-    <h2>Explore por tema</h2>
-    <p class="lead">Quatro eixos para entender a bananicultura.</p>
+    <p class="kicker">Onde explorar</p>
+    <h2>Quatro eixos para entender a bananicultura</h2>
+    <p class="lead">Escolha um eixo e navegue por gráficos, mapas e tabelas atualizados.</p>
     <div class="eixos-grade">${EIXOS.map(([n, t, d, h]) => `
-      <a class="eixo" href="${h}"><span class="n">${n}</span><span class="barra"></span><h3>${t}</h3><p>${d}</p><span class="ver">Ver →</span></a>`).join('')}
+      <a class="eixo" href="${h}"><span class="n">${n}</span><span class="barra"></span><h3>${t}</h3><p>${d}</p><span class="ver">Ver dados →</span></a>`).join('')}
     </div>
   </div></section>
 
   <section class="secao"><div class="container mapas">
     <div>
-      <p class="kicker">Mapas</p>
-      <h2>Onde a banana é produzida</h2>
-      <p class="lead">Veja a distribuição da produção pelos estados e pelos municípios dos polos.</p>
-      <a class="botao" href="mercado-interno.html">Abrir o mercado interno →</a>
+      <p class="kicker">Mapa</p>
+      <h2>Visualize a bananicultura no território</h2>
+      <p class="lead">Veja onde estão os polos e os municípios que mais produzem banana no Brasil e navegue pelo mapa para comparar regiões.</p>
+      <a class="botao" href="${EM_CONSTRUCAO('Mapa')}">Abrir o mapa →</a>
     </div>
-    <div class="imagem" role="img" aria-label="Mapa do Brasil"></div>
+    <figure class="mapa-figura">
+      <img class="imagem" src="img/web/mapa.jpg" alt="Mapa de satélite com os municípios do Polo do Vale do Ribeira marcados" loading="lazy">
+      <figcaption>Exemplificação: Polo do Vale do Ribeira.</figcaption>
+    </figure>
   </div></section>
 
   <section class="secao polos"><div class="container">
-    <p class="kicker">Polos</p>
-    <h2>Polos de produção monitorados</h2>
-    <p class="lead">Selecione um polo para acompanhar seus indicadores.</p>
+    <p class="kicker">Polos produtores</p>
+    <h2>Dez polos acompanhados de perto</h2>
+    <p class="lead">Compare produção e preços de cada polo e entenda onde a banana é cultivada.</p>
     <div class="polos-grade">${POLOS.map((p) => `
       <a class="polo-cartao" href="mercado-interno.html?polo=${p.slug}"><i style="background:${p.cor}"></i>
       <div><b>${p.nome}</b><span>${p.estado}</span></div><em>→</em></a>`).join('')}
     </div>
-    <p class="nota">Municípios fora dos polos aparecem como “Fora dos polos monitorados”.</p>
+    <p class="nota">As cores acompanham a legenda dos polos nos gráficos e mapas do Mercado Interno.</p>
   </div></section>
 
   <section class="secao"><div class="container">
-    <div class="cabeca-secao"><div><p class="kicker">Notícias</p><h2>Fique por dentro</h2></div>
-      <a class="link-sublinhado" href="em-construcao.html?secao=Not%C3%ADcias">Ver todas</a></div>
-    <div class="noticias">${['Safra', 'Mercado', 'Pesquisa'].map((k) => `
-      <article class="noticia"><div class="foto"></div><p class="kicker">${k}</p>
-      <h3>Título da notícia (exemplo)</h3><p>Texto de exemplo para a área de notícias.</p><time>—</time></article>`).join('')}
+    <div class="cabeca-secao"><div><p class="kicker">Notícias</p><h2>Últimas notícias</h2></div>
+      <a class="link-sublinhado" href="${EM_CONSTRUCAO('Notícias')}">Todas as notícias →</a></div>
+    <div class="noticias">${NOTICIAS.map(([img, alt, titulo, data]) => `
+      <article class="noticia"><img class="foto" src="${img}" alt="${alt}" loading="lazy"><p class="kicker">Notícias</p>
+      <h3>${titulo}</h3><p>Texto provisório com um resumo curto da notícia, em até duas ou três linhas, para ilustrar a organização do cartão.</p><time>${data}</time></article>`).join('')}
     </div>
   </div></section>
 
   <section class="secao"><div class="container">
-    <p class="kicker">Links úteis</p><h2>Continue explorando</h2>
-    <div class="links-grade">
-      ${[['IBGE', 'Pesquisa Agrícola Municipal', 'https://sidra.ibge.gov.br/'], ['Embrapa', 'Mandioca e Fruticultura', 'https://www.embrapa.br/mandioca-e-fruticultura'],
-         ['Comex Stat', 'Comércio exterior', 'https://comexstat.mdic.gov.br/'], ['FAOSTAT', 'Estatísticas mundiais', 'https://www.fao.org/faostat/']]
-        .map(([t, d, h]) => `<a class="link-cartao" href="${h}" target="_blank" rel="noopener"><span class="tra"></span><h3>${t}</h3><p>${d}</p><span class="acessar">Acessar →</span></a>`).join('')}
+    <div class="cabeca-secao"><div><p class="kicker">Explorar</p><h2>Links úteis para quem produz e negocia</h2></div>
+      <a class="link-sublinhado" href="${EM_CONSTRUCAO('Links úteis')}">Ver todos os links →</a></div>
+    <div class="links-grade">${LINKS.map(([t, d]) => `
+      <a class="link-cartao" href="${EM_CONSTRUCAO(t)}"><span class="tra"></span><h3>${t}</h3><p>${d}</p><span class="acessar">Acessar →</span></a>`).join('')}
     </div>
   </div></section>`;
 montarRodape();

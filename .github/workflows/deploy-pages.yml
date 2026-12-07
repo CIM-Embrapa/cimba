@@ -4,8 +4,11 @@ on:
   push:
     branches:
       - main
-  schedule:
-    - cron: "0 7 * * *" 
+  # Commits feitos pelo robô (GITHUB_TOKEN) não disparam "push"; por isso o deploy
+  # também roda quando a atualização de dados termina com sucesso.
+  workflow_run:
+    workflows: ["atualizacao-pam"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -19,6 +22,7 @@ concurrency:
 
 jobs:
   build_and_deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

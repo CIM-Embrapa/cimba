@@ -137,12 +137,12 @@ a{color:inherit}
 .tabela-rolagem{overflow-x:auto}
 
 /* ---------- Início ---------- */
-.hero{position:relative;color:#fff;background:linear-gradient(90deg,rgba(0,31,71,.94) 0%,rgba(0,73,147,.62) 48%,rgba(0,119,61,.38) 100%),url("../img/hero.jpg") center/cover,linear-gradient(90deg,#001f47,#4a8a3a 75%,#ffcd1c)}
+.hero{position:relative;color:#fff;background:linear-gradient(90deg,rgba(0,31,71,.95) 0%,rgba(0,73,147,.72) 40%,rgba(0,73,147,.15) 75%,rgba(0,73,147,0) 100%),url("../img/web/hero.jpg") right 35%/cover,#004993}
 .hero .container{padding:64px 0 60px}
 .hero h1{margin:0;font-size:44px;font-weight:700;line-height:1.1}
 .hero p{margin:8px 0 0;font-size:18px;font-weight:400}
 .projeto{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px;align-items:center}
-.projeto .foto{height:440px;border-radius:6px;background:url("../img/projeto.jpg") center/cover,linear-gradient(160deg,#3a8f3c,#a8d08d 55%,#e7f2da)}
+.projeto .foto{display:block;width:100%;height:440px;object-fit:cover;object-position:center 30%;border-radius:6px;background:var(--verde-100)}
 .projeto p.corpo{font-size:16px;line-height:1.7;color:var(--n600);margin:0 0 24px}
 .pontos{display:grid;gap:14px;margin:0 0 24px;padding:0;list-style:none}
 .pontos li{border-left:4px solid var(--azul-700);padding-left:14px}
@@ -169,7 +169,9 @@ a{color:inherit}
 .mapas h2{color:var(--azul-900)}.mapas p.lead{color:#1d1d1d;max-width:420px;margin-bottom:22px}
 .botao{display:inline-flex;align-items:center;gap:8px;background:var(--azul-700);color:#fff;font-weight:700;font-size:14px;text-decoration:none;padding:14px 26px;border-radius:3px}
 .botao:hover{background:var(--azul-900)}
-.mapas .imagem{height:400px;border-radius:0 90px 0 90px;background:url("../img/mapa.jpg") center/cover,linear-gradient(135deg,#2f5d3a,#5f8b4f 45%,#27508c)}
+.mapa-figura{margin:0}
+.mapas .imagem{display:block;width:100%;height:400px;object-fit:cover;border-radius:0 90px 0 90px;background:var(--azul-100)}
+.mapa-figura figcaption{margin-top:10px;text-align:right;font-size:12px;color:var(--n400)}
 @media(max-width:900px){.mapas{grid-template-columns:1fr;gap:28px}.mapas .imagem{height:260px}}
 .polos{background:linear-gradient(100deg,var(--azul-900) 0%,var(--azul-700) 100%);color:#fff}
 .polos .kicker{color:var(--banana)}.polos h2{color:#fff}.polos .lead{color:#e8eef6}
@@ -185,9 +187,7 @@ a{color:inherit}
 .cabeca-secao{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
 .link-sublinhado{font-weight:700;font-size:14px;color:var(--azul-900);text-decoration:none;border-bottom:3px solid var(--banana);padding-bottom:6px}
 .noticias{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:28px}
-.noticia .foto{height:250px;border-radius:4px;background:linear-gradient(135deg,#e6b422,#f5d24a 55%,#8fb339)}
-.noticia:nth-child(2) .foto{background:linear-gradient(135deg,#5d8f2f,#a6c94a 55%,#d3dd6c)}
-.noticia:nth-child(3) .foto{background:linear-gradient(135deg,#9bb53a,#d7d86a 55%,#e8c63f)}
+.noticia .foto{display:block;width:100%;height:250px;object-fit:cover;border-radius:4px;background:var(--banana-100,#fff7dd)}
 .noticia .kicker{margin:14px 0 6px;font-size:11px}
 .noticia h3{margin:0 0 8px;font-size:20px;line-height:1.3;color:var(--azul-900)}
 .noticia p{margin:0 0 8px;font-size:14px;color:var(--n600)}.noticia time{font-size:12px;color:var(--n400)}
@@ -197,7 +197,7 @@ a{color:inherit}
 .link-cartao:hover{border-color:var(--azul-300);box-shadow:0 2px 8px rgba(0,0,0,.05)}
 .link-cartao .tra{display:block;width:32px;height:3px;background:var(--verde-500);margin-bottom:18px}
 .link-cartao:nth-child(2) .tra{background:var(--azul-500)}.link-cartao:nth-child(3) .tra{background:var(--banana)}.link-cartao:nth-child(4) .tra{background:var(--azul-700)}
-.link-cartao h3{margin:0 0 8px;font-size:20px;color:var(--azul-900)}.link-cartao p{margin:0 0 12px;font-size:14px;color:var(--n600)}
+.link-cartao h3{margin:0 0 8px;font-size:17px;color:var(--azul-900)}.link-cartao p{margin:0 0 12px;font-size:14px;color:var(--n600)}
 .link-cartao span.acessar{font-weight:700;font-size:14px;color:var(--azul-700)}
 @media(max-width:1000px){.links-grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.links-grade{grid-template-columns:1fr}}

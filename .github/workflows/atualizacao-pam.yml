@@ -1,0 +1,47 @@
+name: atualizacao-pam
+# A PAM/IBGE é ANUAL: o IBGE publica o ano anterior, em geral, em setembro
+# (às vezes até outubro/novembro). Não faz sentido baixar tudo todos os dias.
+#
+# Estratégia:
+#   1) Agendamento só na janela de publicação (cron abaixo — ajuste aqui).
+#   2) A cada execução o pipeline faz UMA consulta leve ao SIDRA ("qual o último ano?").
+#      Se o ano já está publicado no site, ele para sem baixar nada (--so-se-novo).
+#   3) "Run workflow" manual permite forçar o download completo (ex.: o IBGE revisou dados).
+#
+# Formato do cron: minuto hora dia-do-mês mês dia-da-semana (horário UTC).
+on:
+  schedule:
+    - cron: "0 9 * 9-12 1"   # toda segunda-feira, de setembro a dezembro, 06:00 de Brasília
+    - cron: "0 9 15 1-8 *"   # dia 15 dos demais meses (rede de segurança para atrasos/revisões)
+  workflow_dispatch:
+    inputs:
+      forcar:
+        description: "Baixar tudo mesmo que não haja ano novo"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      - name: Pipeline
+        run: |
+          if [ "${{ inputs.forcar }}" = "true" ]; then
+            python -m pipeline.run_all
+          else
+            python -m pipeline.run_all --so-se-novo
+          fi
+      - name: Commitar só se houve mudança
+        run: |
+          git config user.name "cimba-bot"
+          git config user.email "cimba-bot@users.noreply.github.com"
+          git add docs/data data/referencia
+          git diff --cached --quiet || (git commit -m "dados: atualização $(date -u +%F)" && git push)

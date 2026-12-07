@@ -125,3 +125,25 @@ def test_polo_tem_ranking_com_as_cinco_metricas():
     assert r, "polo sem ranking"
     for k in ("area_destinada", "area_colhida", "produtividade", "quantidade_mil_t", "vbp_milhoes"):
         assert k in r[0]
+
+
+def test_ultimo_ano_publicado(tmp_path):
+    from pipeline.run_all import ultimo_ano_publicado
+    arq = tmp_path / "manifest.json"
+    assert ultimo_ano_publicado(arq) is None                       # sem manifest
+    ds = [{"id": "mi-brasil", "ultimo_ano": 2024}]
+    arq.write_text(json.dumps({"demo": True, "datasets": ds}), encoding="utf-8")
+    assert ultimo_ano_publicado(arq) is None                       # demo não conta
+    arq.write_text(json.dumps({"demo": False, "datasets": ds}), encoding="utf-8")
+    assert ultimo_ano_publicado(arq) == 2024
+
+
+def test_so_se_novo_nao_baixa_quando_ano_ja_publicado(monkeypatch):
+    from pipeline import run_all
+    monkeypatch.setattr(run_all.extrai_sidra, "descobrir", lambda: ("2913", 2024))
+    monkeypatch.setattr(run_all, "ultimo_ano_publicado", lambda: 2024)
+    def nao_chamar(*a, **k):
+        raise AssertionError("não deveria baixar")
+    monkeypatch.setattr(run_all.extrai_sidra, "baixar_tudo", nao_chamar)
+    monkeypatch.setattr(run_all.referencia, "preparar", nao_chamar)
+    assert run_all.main(["--so-se-novo"]) is False
