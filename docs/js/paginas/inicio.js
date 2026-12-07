@@ -11,9 +11,9 @@ const EIXOS = [
 ];
 
 const NOTICIAS = [
-  ['img/web/noticia-1.jpg', 'Bananas maduras empilhadas em uma banca', 'Título provisório da notícia em destaque sobre o mercado da banana', '10/11/2026'],
-  ['img/web/noticia-2.jpg', 'Bananeiras', 'Duas cultivares da Embrapa são resistentes à mais grave doença mundial das bananeiras', '26/08/2025'],
-  ['img/web/noticia-3.jpg', 'Sigatoka-negra da bananeira', 'Embrapa lança publicação técnica sobre a sigatoka-negra da bananeira no Brasil', '30/09/2026'],
+  ['img/web/noticia-1.jpg', 'Bananas maduras empilhadas em uma banca', 'Embrapa cria o CIMBA: Centro de Inteligência e Mercado da Banana', '14/12/2026'],
+  ['img/web/noticia-2.jpg', 'Bananeiras', 'Duas cultivares da Embrapa são resistentes à mais grave doença mundial das bananeiras', '26/08/2025', 'https://www.embrapa.br/web/portal/busca-de-noticias/-/noticia/102605261/duas-cultivares-da-embrapa-sao-resistentes-a-mais-grave-doenca-mundial-das-bananeiras'],
+  ['img/web/noticia-3.jpg', 'Sigatoka-negra da bananeira', 'Embrapa lança publicação técnica sobre a sigatoka-negra da bananeira no Brasil', '30/09/2026', 'https://www.embrapa.br/busca-de-noticias/-/noticia/148257872/embrapa-lanca-publicacao-tecnica-sobre--a-sigatoka-negra-da-bananeira-no-brasil?p_auth=MLEnKilE#p_buscanoticia_WAR_pcebusca'],
 ];
 
 const LINKS = [
@@ -59,7 +59,7 @@ document.getElementById('conteudo').innerHTML = `
     <div>
       <p class="kicker">Mapa</p>
       <h2>Visualize a bananicultura no território</h2>
-      <p class="lead">Veja onde estão os polos e os municípios que mais produzem banana no Brasil e navegue pelo mapa para comparar regiões.</p>
+      <p class="lead" >Veja onde estão os polos e os municípios que mais produzem banana no Brasil e navegue pelo mapa para comparar regiões.</p>
       <a class="botao" href="${EM_CONSTRUCAO('Mapa')}">Abrir o mapa →</a>
     </div>
     <figure class="mapa-figura">
@@ -71,7 +71,7 @@ document.getElementById('conteudo').innerHTML = `
   <section class="secao polos"><div class="container">
     <p class="kicker">Polos produtores</p>
     <h2>Dez polos acompanhados de perto</h2>
-    <p class="lead">Compare produção e preços de cada polo e entenda onde a banana é cultivada.</p>
+    <p class="lead" >Compare produção e preços de cada polo e entenda onde a banana é cultivada.</p>
     <div class="polos-grade">${POLOS.map((p) => `
       <a class="polo-cartao" href="mercado-interno.html?polo=${p.slug}"><i style="background:${p.cor}"></i>
       <div><b>${p.nome}</b><span>${p.estado}</span></div><em>→</em></a>`).join('')}
@@ -82,9 +82,10 @@ document.getElementById('conteudo').innerHTML = `
   <section class="secao"><div class="container">
     <div class="cabeca-secao"><div><p class="kicker">Notícias</p><h2>Últimas notícias</h2></div>
       <a class="link-sublinhado" href="${EM_CONSTRUCAO('Notícias')}">Todas as notícias →</a></div>
-    <div class="noticias">${NOTICIAS.map(([img, alt, titulo, data]) => `
+    <div class="noticias">${NOTICIAS.map(([img, alt, titulo, data, href]) => `
       <article class="noticia"><img class="foto" src="${img}" alt="${alt}" loading="lazy"><p class="kicker">Notícias</p>
-      <h3>${titulo}</h3><p>Texto provisório com um resumo curto da notícia, em até duas ou três linhas, para ilustrar a organização do cartão.</p><time>${data}</time></article>`).join('')}
+      <h3>${href ? `<a href="${href}" target="_blank" rel="noopener noreferrer">${titulo}</a>` : titulo}</h3>
+      <p>Texto provisório com um resumo curto da notícia, em até duas ou três linhas, para ilustrar a organização do cartão.</p><time>${data}</time></article>`).join('')}
     </div>
   </div></section>
 
