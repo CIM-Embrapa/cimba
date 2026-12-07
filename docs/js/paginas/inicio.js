@@ -12,8 +12,8 @@ const EIXOS = [
 
 const NOTICIAS = [
   ['img/web/noticia-1.jpg', 'Bananas maduras empilhadas em uma banca', 'Título provisório da notícia em destaque sobre o mercado da banana', '10/11/2026'],
-  ['img/web/noticia-2.jpg', 'Cachos de banana verde sobre folhas de bananeira', 'Título provisório: novidades do setor bananeiro e da pesquisa', '03/11/2026'],
-  ['img/web/noticia-3.jpg', 'Bananas amadurecendo, em tons de verde e amarelo', 'Título provisório: evento ou publicação da Embrapa sobre a banana', '28/10/2026'],
+  ['img/web/noticia-2.jpg', 'Bananeiras', 'Duas cultivares da Embrapa são resistentes à mais grave doença mundial das bananeiras', '26/08/2025'],
+  ['img/web/noticia-3.jpg', 'Sigatoka-negra da bananeira', 'Embrapa lança publicação técnica sobre a sigatoka-negra da bananeira no Brasil', '30/09/2026'],
 ];
 
 const LINKS = [
