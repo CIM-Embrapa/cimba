@@ -17,10 +17,10 @@ const NOTICIAS = [
 ];
 
 const LINKS = [
-  ['Associações e cooperativas', 'Entidades que representam e organizam os produtores.'],
-  ['Precificação da banana', 'Referências de preço e cotação do mercado.'],
-  ['Cultivares', 'Variedades de banana e suas características.'],
-  ['Projetos de desenvolvimento', 'Iniciativas voltadas ao desenvolvimento da bananicultura.'],
+  ['Associações e cooperativas', 'Entidades que representam e organizam os produtores.', 'explorar.html#associacoes'],
+  ['Precificação da banana', 'Referências de preço e cotação do mercado.', 'explorar.html#precificacao'],
+  ['Cultivares', 'Variedades de banana e suas características.', 'explorar.html#cultivares'],
+  ['Projetos de desenvolvimento', 'Iniciativas voltadas ao desenvolvimento da bananicultura.', 'explorar.html#projetos'],
 ];
 const EM_CONSTRUCAO = (secao) => `em-construcao.html?secao=${encodeURIComponent(secao)}`;
 
@@ -90,9 +90,9 @@ document.getElementById('conteudo').innerHTML = `
 
   <section class="secao"><div class="container">
     <div class="cabeca-secao"><div><p class="kicker">Explorar</p><h2>Links úteis para quem produz e negocia</h2></div>
-      <a class="link-sublinhado" href="${EM_CONSTRUCAO('Links úteis')}">Ver todos os links →</a></div>
-    <div class="links-grade">${LINKS.map(([t, d]) => `
-      <a class="link-cartao" href="${EM_CONSTRUCAO(t)}"><span class="tra"></span><h3>${t}</h3><p>${d}</p><span class="acessar">Acessar →</span></a>`).join('')}
+      <a class="link-sublinhado" href="explorar.html">Ver todos os links →</a></div>
+    <div class="links-grade">${LINKS.map(([t, d, h]) => `
+      <a class="link-cartao" href="${h}"><span class="tra"></span><h3>${t}</h3><p>${d}</p><span class="acessar">Acessar →</span></a>`).join('')}
     </div>
   </div></section>`;
 montarRodape();

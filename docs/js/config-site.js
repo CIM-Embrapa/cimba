@@ -10,7 +10,7 @@ export const MENU = [
   { id: 'mercado-trabalho', rotulo: 'Mercado de Trabalho', href: 'em-construcao.html?secao=Mercado%20de%20Trabalho' },
   { id: 'cotacao', rotulo: 'Cotação', href: 'em-construcao.html?secao=Cota%C3%A7%C3%A3o' },
   { id: 'sobre', rotulo: 'Sobre', href: 'sobre.html' },
-  { id: 'explorar', rotulo: 'Explorar', href: 'em-construcao.html?secao=Explorar' },
+  { id: 'explorar', rotulo: 'Explorar', href: 'explorar.html' },
 ];
 
 // Polos do protótipo (a ordem é a do submenu). slug = nome do arquivo em data/mercado-interno/polos/
