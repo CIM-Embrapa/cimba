@@ -164,3 +164,27 @@ def preparar(demo: bool = False) -> pd.DataFrame:
     if faltam:
         print(f"[AVISO] Polos do protótipo sem municípios em polos.csv: {', '.join(faltam)}")
     return polos
+
+
+URL_PAISES = "https://servicodados.ibge.gov.br/api/v1/localidades/paises"
+# Nomes do IBGE longos demais para gráficos -> forma curta (como no protótipo)
+NOMES_CURTOS = {840: "EUA", 643: "Rússia", 826: "Reino Unido", 410: "Coreia do Sul", 408: "Coreia do Norte",
+                784: "Emirados Árabes", 158: "Taiwan", 344: "Hong Kong", 446: "Macau", 834: "Tanzânia",
+                180: "RD Congo", 178: "Congo", 862: "Venezuela", 68: "Bolívia", 364: "Irã", 760: "Síria",
+                704: "Vietnã", 418: "Laos", 498: "Moldávia", 583: "Micronésia"}
+
+
+def nomes_paises(cache=None) -> dict:
+    """{código M49 (int): nome em português}. Usa a lista oficial do IBGE (cache em data/referencia)."""
+    cache = cache or (config.REF / "paises_pt.csv")
+    if cache.exists():
+        df = pd.read_csv(cache)
+    else:
+        r = requests.get(URL_PAISES, timeout=120)
+        r.raise_for_status()
+        df = pd.DataFrame([{"m49": p["id"]["M49"], "nome": p["nome"]} for p in r.json()])
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        df.to_csv(cache, index=False)
+    nomes = dict(zip(df["m49"].astype(int), df["nome"]))
+    nomes.update(NOMES_CURTOS)
+    return nomes

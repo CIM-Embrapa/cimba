@@ -44,3 +44,19 @@ POLOS_ESPERADOS = [
     "Norte de Minas Gerais", "Norte de Santa Catarina", "Sudoeste Paraense",
     "Vale do Ribeira", "Vale do São Francisco",
 ]
+
+# --- FAOSTAT (mercado externo · mundo) ---------------------------------------
+FAOSTAT_ITEM = 486                     # "Bananas" (CPC 01312); plátanos (489) ficam de fora
+# conjunto -> (arquivo bulk, {código do elemento: nome interno})
+FAOSTAT = {
+    "producao": ("Production_Crops_Livestock_E_All_Data_(Normalized).zip",
+                 {"5312": "area_colhida", "5510": "producao"}),          # ha, t (produtividade é calculada)
+    "comercio": ("Trade_CropsLivestock_E_All_Data_(Normalized).zip",
+                 {"5910": "exp_t", "5922": "exp_usd_mil", "5610": "imp_t", "5622": "imp_usd_mil"}),
+}
+FAOSTAT_MUNDO = 5000
+FAOSTAT_BRASIL = 21
+# Continentes (códigos de agregado do FAOSTAT) -> nome exibido
+FAOSTAT_CONTINENTES = {5100: "África", 5200: "América", 5300: "Ásia", 5400: "Europa", 5500: "Oceania"}
+# Agregados que duplicariam países nos rankings ("China" = continental + Taiwan + Hong Kong + Macau)
+FAOSTAT_EXCLUIR_RANKING = {351}

@@ -7,7 +7,7 @@ on:
   # Commits feitos pelo robô (GITHUB_TOKEN) não disparam "push"; por isso o deploy
   # também roda quando a atualização de dados termina com sucesso.
   workflow_run:
-    workflows: ["atualizacao-pam"]
+    workflows: ["atualizacao-pam", "atualizacao-faostat"]
     types: [completed]
   workflow_dispatch:
 

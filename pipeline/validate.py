@@ -35,3 +35,32 @@ def validar(dados: dict, polos: pd.DataFrame):
         erros.append(f"soma dos polos maior que o Brasil em {anos[:5]}")
     if erros:
         raise ErroValidacao("; ".join(erros))
+
+
+def validar_faostat(prod: pd.DataFrame, com: pd.DataFrame):
+    """Checagens do FAOSTAT antes de publicar (mesma lógica: falhou, o site fica com a versão anterior)."""
+    from . import config
+    from .transform.faostat import eh_pais
+    erros = []
+    for nome, df, cols in (("produção", prod, ["area_colhida", "producao"]),
+                           ("comércio", com, ["exp_t", "exp_usd_mil", "imp_t", "imp_usd_mil"])):
+        for c in cols:
+            if c not in df:
+                erros.append(f"[{nome}] coluna ausente: {c}")
+            elif (df[c] < 0).any():
+                erros.append(f"[{nome}] valores negativos em {c}")
+    mundo = prod[prod["cod_fao"] == config.FAOSTAT_MUNDO].dropna(subset=["producao"])
+    if mundo.empty:
+        erros.append("produção mundial ausente")
+    else:
+        ult = mundo.loc[mundo["ano"].idxmax()]
+        produtividade = ult["producao"] / ult["area_colhida"]
+        if not 5 <= produtividade <= 60:
+            erros.append(f"produtividade mundial implausível: {produtividade:.1f} t/ha")
+        paises = prod[eh_pais(prod) & (prod["ano"] == ult["ano"])]["producao"].sum()
+        if paises > ult["producao"] * 1.02:          # países não podem somar mais que o mundo
+            erros.append(f"soma dos países ({paises:,.0f} t) maior que o mundo ({ult['producao']:,.0f} t)")
+    if com[com["cod_fao"] == config.FAOSTAT_MUNDO]["exp_t"].notna().sum() == 0:
+        erros.append("exportação mundial ausente")
+    if erros:
+        raise ErroValidacao("; ".join(erros))

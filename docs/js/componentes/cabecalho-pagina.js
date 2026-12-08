@@ -1,11 +1,18 @@
 import { dataBR, escapar } from '../formatadores.js';
 import { NOME_COMPLETO } from '../config-site.js';
 
-/** Texto do selo verde a partir do manifest.json (ou aviso de demonstração). */
-export function textoSelo(manifest) {
+/**
+ * Texto do selo verde a partir do manifest.json (ou aviso de demonstração).
+ * idDataset (opcional): usa a data, a periodicidade e o status do conjunto da página,
+ * porque cada fonte tem seu próprio calendário (ex.: 'me-mundo', 'mi-brasil').
+ */
+export function textoSelo(manifest, idDataset = 'mi-brasil') {
   if (!manifest) return null;
-  if (manifest.demo) return { texto: 'Dados de demonstração (fictícios)', demo: true };
-  return { texto: `Dados atualizados em ${dataBR(manifest.gerado_em)} · atualização anual`, demo: false };
+  const d = (manifest.datasets || []).find((x) => x.id === idDataset) || {};
+  const demo = d.demo ?? manifest.demo;
+  if (demo) return { texto: 'Dados de demonstração (fictícios)', demo: true };
+  const data = d.atualizado_em || manifest.gerado_em;
+  return { texto: `Dados atualizados em ${dataBR(data)} · atualização ${d.periodicidade || 'anual'}`, demo: false };
 }
 
 /**

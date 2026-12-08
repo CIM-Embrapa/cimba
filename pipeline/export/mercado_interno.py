@@ -7,6 +7,7 @@ from .. import config, geo
 from ..derive import metrics
 from ..ufs import UFS, SIGLA_POR_CODIGO
 from .json_writer import gravar, serie, valor
+from . import manifest
 
 FONTE = "IBGE / SIDRA, tabela 1613 (Produção Agrícola Municipal)"
 UNIDADES = {"area_destinada": "ha", "area_colhida": "ha", "quantidade_mil_t": "mil t",
@@ -205,5 +206,5 @@ def gerar(dados: dict, polos: pd.DataFrame, demo: bool = False, saida=None):
             "unidade": "mil t", "municipios": itens})
         registrar("mi-top-municipios", "mercado-interno/top-municipios.json", ano_m)
 
-    gravar(saida / "manifest.json", {"gerado_em": _hoje(), "demo": demo, "datasets": datasets})
+    manifest.atualizar("mi-", datasets, demo=demo, saida=saida)
     print(f"JSON gravados em {saida} ({len(datasets)} arquivos de dados)")

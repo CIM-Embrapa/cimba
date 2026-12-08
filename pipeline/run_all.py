@@ -21,9 +21,8 @@ def ultimo_ano_publicado(manifest=None):
     if not manifest.exists():
         return None
     m = json.loads(manifest.read_text(encoding="utf-8"))
-    if m.get("demo"):
-        return None
-    anos = [d.get("ultimo_ano") for d in m.get("datasets", []) if d.get("id") == "mi-brasil"]
+    anos = [d.get("ultimo_ano") for d in m.get("datasets", [])
+            if d.get("id") == "mi-brasil" and not d.get("demo", m.get("demo"))]
     return anos[0] if anos else None
 
 

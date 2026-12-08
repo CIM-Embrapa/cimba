@@ -253,3 +253,17 @@ a{color:inherit}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(max-width:1000px){.explorar-grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.explorar-grade{grid-template-columns:1fr}}
+
+/* ---------- Mercado Externo · Mundo ---------- */
+.secao-titulo{margin:32px 0 20px;padding-bottom:10px;border-bottom:2px solid var(--verde-700)}
+.secao-titulo:first-child{margin-top:8px}
+.secao-titulo h2{margin:0;font-size:22px;font-weight:700;color:var(--preto)}
+.secao-titulo p{margin:4px 0 0;font-size:13px;color:var(--n600)}
+.grade-2+.cartao,.grade-2+.grade-2{margin-top:24px}
+.rosca{display:grid;grid-template-columns:minmax(180px,240px) 1fr;gap:28px;align-items:center}
+.rosca-grafico{height:220px}
+.rosca-legenda{list-style:none;margin:0;padding:0;display:grid;gap:10px;max-width:260px}
+.rosca-legenda li{display:grid;grid-template-columns:10px 1fr auto;gap:10px;align-items:center;font-size:13px;color:var(--ink)}
+.rosca-legenda i{width:10px;height:10px;border-radius:50%}
+.rosca-legenda b{font-weight:700;color:var(--preto)}
+@media(max-width:560px){.rosca{grid-template-columns:1fr}.rosca-grafico{height:200px}}

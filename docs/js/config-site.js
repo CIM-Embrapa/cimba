@@ -6,7 +6,7 @@ export const MENU = [
   { id: 'inicio', rotulo: 'Início', href: 'index.html' },
   { id: 'mapa', rotulo: 'Mapa', href: 'em-construcao.html?secao=Mapa' },
   { id: 'mercado-interno', rotulo: 'Mercado Interno', href: 'mercado-interno.html' },
-  { id: 'mercado-externo', rotulo: 'Mercado Externo', href: 'em-construcao.html?secao=Mercado%20Externo' },
+  { id: 'mercado-externo', rotulo: 'Mercado Externo', href: 'mercado-externo.html' },
   { id: 'mercado-trabalho', rotulo: 'Mercado de Trabalho', href: 'em-construcao.html?secao=Mercado%20de%20Trabalho' },
   { id: 'cotacao', rotulo: 'Cotação', href: 'em-construcao.html?secao=Cota%C3%A7%C3%A3o' },
   { id: 'sobre', rotulo: 'Sobre', href: 'sobre.html' },

@@ -1,17 +1,19 @@
 import { POLOS } from '../config-site.js';
 
+// Itens padrão (Mercado Interno): Brasil + polos.
+const ITENS_MERCADO_INTERNO = [{ slug: 'brasil', nome: 'Brasil', href: 'mercado-interno.html' },
+  ...POLOS.map((p) => ({ slug: p.slug, nome: p.nome, href: `mercado-interno.html?polo=${p.slug}` }))];
+
 /**
- * Subnavegação azul: Brasil + polos. ativo = 'brasil' ou slug do polo.
+ * Subnavegação azul. ativo = slug do item atual; itens = [{slug, nome, href}] (padrão: Brasil + polos).
  * Rola na horizontal sem barra visível; quando há itens escondidos, as pontas ganham
  * esmaecimento com desfoque e uma seta discreta de "anterior"/"próximo".
  */
-export function montarSubnav(ativo, destino = 'subnav') {
+export function montarSubnav(ativo, { itens = ITENS_MERCADO_INTERNO, rotulo = 'Brasil e polos', destino = 'subnav' } = {}) {
   const el = document.getElementById(destino);
   if (!el) return;
   el.className = 'subnav';
-  el.setAttribute('aria-label', 'Brasil e polos');
-  const itens = [{ slug: 'brasil', nome: 'Brasil', href: 'mercado-interno.html' },
-    ...POLOS.map((p) => ({ slug: p.slug, nome: p.nome, href: `mercado-interno.html?polo=${p.slug}` }))];
+  el.setAttribute('aria-label', rotulo);
 
   el.innerHTML = `
     <div class="container subnav-moldura">
