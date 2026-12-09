@@ -342,7 +342,6 @@ a{color:inherit}
   .so-desktop{display:none!important}
   .so-mobile{display:revert}
   .container{width:calc(100% - 32px)}
-  .subnav-seta{display:none!important}
   .subnav-trilho{padding:12px 0}
   /* Cabeçalho da página */
   .cabecalho-pagina{padding:20px 0}
