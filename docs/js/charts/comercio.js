@@ -1,5 +1,5 @@
 // Gráficos das telas Mercado Externo · Exportações e Importações Brasileiras (Comex Stat).
-import { iniciar, aviso, TEXTO, GRADE, pontaFinal } from './base.js';
+import { iniciar, aviso, TEXTO, GRADE, pontaFinal, ajustarLegenda } from './base.js';
 import { COR } from '../config-site.js';
 import { nf, escapar } from '../formatadores.js';
 
@@ -60,7 +60,9 @@ export function desenharVolumeProdutos(id, itens, un) {
     tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' },
       valueFormatter: (v) => `${nf(v, un.dec)} ${un.rotulo}` },
     xAxis: { type: 'category', data: itens.map((i) => i.nome), axisTick: { show: false },
-      axisLabel: { ...TEXTO, interval: 0, width: 76, overflow: 'break', lineHeight: 13 },   // quebra nomes longos no celular
+      // quebra nomes longos em duas linhas (celular): "Banana-/da-terra", "Purê/de banana"
+      axisLabel: { ...TEXTO, interval: 0, lineHeight: 13,
+        formatter: (v) => (v.length <= 10 ? v : v.replace(/[\s-](?=\S)/, (s) => (s === '-' ? '-\n' : '\n'))) },
       axisLine: { lineStyle: { color: '#e6e6e6' } } },
     yAxis: { type: 'value', axisLabel: { ...TEXTO, formatter: (v) => nf(v, 0) }, splitLine: GRADE },
     series: [{ type: 'bar', barMaxWidth: 48,
@@ -94,4 +96,5 @@ export function desenharMensal(id, series, un) {
         markPoint: pontaFinal(cor, MESES[u], s.dados[u]) };
     }),
   }, true);
+  ajustarLegenda(g, series.map((s) => String(s.ano)));
 }

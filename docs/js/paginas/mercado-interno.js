@@ -8,11 +8,12 @@ import { tabelaResumo } from '../componentes/tabela-resumo.js';
 import { getJSON } from '../api.js';
 import { METRICAS, UF } from '../config-site.js';
 import { ultimos, escapar, nf } from '../formatadores.js';
-import { desenharComparativo } from '../charts/comparativo-log.js';
+import { desenharComparativo, comparativoBarrasHTML } from '../charts/comparativo-log.js';
+import { redimensionar, mostrarAbaAtiva } from '../charts/base.js';
 import { desenharIndice } from '../charts/indice-linhas.js';
 import { desenharSerie } from '../charts/serie-area.js';
 import { carregarMalha, desenharMapaUF, legendaMapaHTML } from '../charts/mapa-uf.js';
-import { desenharBolhas } from '../charts/mapa-bolhas.js';
+import { desenharBolhas, RANKING_CURTO } from '../charts/mapa-bolhas.js';
 import { desenharLinhasPolos } from '../charts/linhas-polos.js';
 
 const params = new URLSearchParams(location.search);
@@ -67,8 +68,10 @@ function montarEsqueleto() {
   const fonte = fonteTexto();
   raiz.innerHTML = `
     <div id="kpis"></div>
-    <div class="duas-colunas" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)">
-      ${cartao({ titulo: 'Comparativo das variáveis', subtitulo: '', corpo: caixaGrafico('g-comparativo'), fonte: `${fonte} Escala logarítmica.`, id: 'c-comp' })}
+    <div class="duas-colunas comparativos">
+      ${cartao({ titulo: 'Comparativo das variáveis', subtitulo: '',
+    corpo: `${caixaGrafico('g-comparativo')}<div class="comparativo-barras so-mobile" id="comp-barras"></div>`,
+    fonte: `${fonte} Escala logarítmica.`, id: 'c-comp' })}
       ${cartao({ titulo: 'Evolução relativa (índice base 100)', subtitulo: '', corpo: caixaGrafico('g-indice'), fonte, id: 'c-ind' })}
     </div>
 
@@ -90,13 +93,18 @@ function montarEsqueleto() {
     <section class="cartao" id="c-bolhas">
       <h2>Principais municípios produtores</h2>
       <p class="subtitulo">Volume produzido no último ano, por município.</p>
-      <div class="bolhas">
-        <div><div class="mapa-wrap">
+      <div class="abas abas-vista so-mobile" id="abas-bolhas" role="group" aria-label="Visualização">
+        <button type="button" data-vista="ranking" aria-pressed="true">Ranking</button>
+        <button type="button" data-vista="mapa" aria-pressed="false">Mapa de bolhas</button>
+      </div>
+      <div class="bolhas" data-vista="ranking">
+        <div class="bolhas-mapa"><div class="mapa-wrap">
           <div class="zoom"><button type="button" data-zoom="+" data-zoom-alvo="g-bolhas" aria-label="Aproximar">+</button>
             <button type="button" data-zoom="-" data-zoom-alvo="g-bolhas" aria-label="Afastar">−</button></div>
           ${caixaGrafico('g-bolhas')}</div>
           <div class="legenda-polos" id="leg-bolhas"></div></div>
-        <div class="ranking"><h3>Ranking de municípios</h3><p>Mil toneladas</p><ol id="rank"></ol></div>
+        <div class="ranking"><h3>Ranking de municípios</h3><p>Mil toneladas</p><ol id="rank"></ol>
+          <button type="button" class="ver-mais so-mobile" id="rank-mais" hidden></button></div>
       </div>
       <p class="fonte">${escapar(fonte)}</p>
     </section>
@@ -108,6 +116,19 @@ function montarEsqueleto() {
   document.querySelectorAll('#abas-metrica button').forEach((b) => {
     b.onclick = () => { estado.metrica = b.dataset.m; atualizarEstados(); };
   });
+  // Celular: alterna entre ranking e mapa de bolhas (no desktop os dois ficam lado a lado)
+  document.querySelectorAll('#abas-bolhas button').forEach((b) => {
+    b.onclick = () => {
+      document.querySelector('#c-bolhas .bolhas').dataset.vista = b.dataset.vista;
+      document.querySelectorAll('#abas-bolhas button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      if (b.dataset.vista === 'mapa') redimensionar('g-bolhas');
+    };
+  });
+  document.getElementById('rank-mais').onclick = (e) => {
+    const lista = document.getElementById('rank');
+    const aberto = lista.classList.toggle('completo');
+    e.currentTarget.textContent = aberto ? 'Ver menos ↑' : `Ver os ${lista.children.length} municípios →`;
+  };
 }
 
 const dadosAtuais = () => (estado.uf && ufs?.ufs[estado.uf] ? ufs.ufs[estado.uf] : brasil);
@@ -132,6 +153,7 @@ function atualizar() {
     { chave: 'vbp_milhoes', rotulo: 'VBP', unidade: 'R$ mi', decimais: 0 },
   ], d.kpis);
   desenharComparativo('g-comparativo', d.kpis);
+  document.getElementById('comp-barras').innerHTML = comparativoBarrasHTML(d.kpis);
   const ind = d.indice_base100;
   if (ind?.anos) {
     const n = estado.periodo ? Math.min(estado.periodo, ind.anos.length) : ind.anos.length;
@@ -157,6 +179,7 @@ function atualizarEstados() {
   const d = dadosAtuais();
   const m = METRICAS[estado.metrica];
   document.querySelectorAll('#abas-metrica button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === estado.metrica)));
+  mostrarAbaAtiva('abas-metrica');
   document.getElementById('sub-estados').textContent = `${m.rotulo} (${m.longo}) · ${nomeAtual()}`;
   const r = recorte(d);
   desenharSerie('g-serie', r.anos, r.valores(estado.metrica), { decimais: m.decimais, unidade: m.unidade, cor: m.cor });
@@ -179,6 +202,10 @@ function atualizarBolhas() {
     return;
   }
   desenharBolhas({ idMapa: 'g-bolhas', idRanking: 'rank', idLegenda: 'leg-bolhas', municipios: top.municipios, malhaOk });
+  const mais = document.getElementById('rank-mais');
+  mais.hidden = top.municipios.length <= RANKING_CURTO;
+  mais.textContent = `Ver os ${top.municipios.length} municípios →`;
+  document.getElementById('rank').classList.remove('completo');
 }
 
 function atualizarPolos() {

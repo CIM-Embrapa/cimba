@@ -3,6 +3,7 @@ import { AVISO_MALHA } from './mapa-uf.js';
 import { COR_POLO, COR_FORA_DOS_POLOS, POLOS } from '../config-site.js';
 import { nf, escapar } from '../formatadores.js';
 
+export const RANKING_CURTO = 10;   // no celular, o ranking mostra 10 e um botão "Ver os N municípios"
 const corDe = (m) => (m.polo ? COR_POLO[m.polo] || COR_FORA_DOS_POLOS : COR_FORA_DOS_POLOS);
 
 /**
@@ -14,9 +15,9 @@ export function desenharBolhas({ idMapa, idRanking, idLegenda, municipios, malha
   const max = Math.max(...municipios.map((m) => m.quantidade_mil_t || 0), 1);
   if (rank) {
     rank.innerHTML = municipios.map((m, i) => `
-      <li data-i="${i}">
+      <li data-i="${i}"${i >= RANKING_CURTO ? ' class="extra"' : ''}>
         <span class="pos">${i + 1}</span><span class="ponto" style="background:${corDe(m)}"></span>
-        <span>${escapar(m.nome)}${m.uf ? ` · ${m.uf}` : ''}</span>
+        <span class="nome">${escapar(m.nome)}${m.uf ? ` · ${m.uf}` : ''}</span>
         <span class="barra"><i style="width:${((m.quantidade_mil_t || 0) / max) * 100}%;background:${corDe(m)}"></i></span>
         <span class="num">${nf(m.quantidade_mil_t, 1)}</span>
       </li>`).join('');
@@ -35,10 +36,13 @@ export function desenharBolhas({ idMapa, idRanking, idLegenda, municipios, malha
   const comCoord = municipios.map((m, i) => ({ ...m, i })).filter((m) => m.lon != null && m.lat != null);
   const k = 46 / Math.sqrt(max);
   let zoom = 1;
+  // No celular o mapa não captura o toque (senão a página não rola); arrastar só depois de aproximar com +.
+  const celular = matchMedia('(max-width: 640px)').matches;
+  const roam = () => (!celular ? true : zoom > 1 ? 'move' : false);
   g.setOption({
     animation: false,
     tooltip: { trigger: 'item', formatter: (p) => `${escapar(p.data.nome)}${p.data.uf ? ` · ${p.data.uf}` : ''}<br><b>${nf(p.data.quantidade_mil_t, 1)} mil t</b>` },
-    geo: { map: 'br-uf', roam: true, zoom, layoutCenter: ['50%', '52%'], layoutSize: '96%',
+    geo: { map: 'br-uf', roam: roam(), zoom, layoutCenter: ['50%', '52%'], layoutSize: '96%',
       itemStyle: { areaColor: '#e8f3ee', borderColor: '#00773d', borderWidth: 0.5 }, emphasis: { disabled: true }, silent: false },
     series: [{
       type: 'scatter', coordinateSystem: 'geo', zlevel: 2,
@@ -54,7 +58,7 @@ export function desenharBolhas({ idMapa, idRanking, idLegenda, municipios, malha
   const botoes = document.querySelectorAll(`[data-zoom-alvo="${idMapa}"]`);
   botoes.forEach((b) => { b.onclick = () => {
     zoom = Math.min(8, Math.max(1, zoom * (b.dataset.zoom === '+' ? 1.5 : 1 / 1.5)));
-    g.setOption({ geo: { zoom } });
+    g.setOption({ geo: { zoom, roam: roam() } });
   }; });
   g.off('georoam');
   g.on('georoam', () => { zoom = g.getOption().geo[0].zoom; });

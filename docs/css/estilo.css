@@ -22,17 +22,52 @@ a{color:inherit}
 .marca img{height:34px;width:auto;display:block}
 .marca .divisor{width:1px;height:38px;background:var(--n200)}
 .marca strong{font-size:28px;font-weight:700;color:var(--azul-700);letter-spacing:.3px}
-.menu{display:flex;gap:32px;align-items:stretch;height:100%}
+.menu{display:flex;align-items:stretch;height:100%}
+.menu-itens{display:flex;gap:32px;align-items:stretch;height:100%}
+.menu-grupo,.menu-linha{display:contents}
+.submenu,.menu-expandir,.menu-rodape{display:none}
 .menu a{display:flex;align-items:center;font-size:14px;font-weight:500;color:var(--ink);text-decoration:none;border-bottom:3px solid transparent;margin-top:3px;padding-top:3px}
 .menu a:hover{color:var(--azul-700)}
 .menu a[aria-current="page"]{color:var(--azul-700);font-weight:700;border-bottom-color:var(--azul-700)}
-.menu-botao{display:none;background:none;border:1px solid var(--n200);border-radius:6px;padding:8px 12px;font:inherit;font-weight:500;color:var(--azul-700);cursor:pointer}
-@media(max-width:1100px){.menu{gap:18px}}
+/* Botão "hambúrguer" (Header mobile do Figma); vira um X com o menu aberto */
+.menu-botao{display:none;position:relative;width:40px;height:40px;padding:0;border:0;border-radius:6px;background:none;cursor:pointer;flex:none}
+.menu-botao span{position:absolute;left:9px;width:22px;height:2.5px;border-radius:2px;background:var(--azul-900);transition:transform .2s ease,opacity .2s ease}
+.menu-botao span:nth-child(1){top:11px}.menu-botao span:nth-child(2){top:18px}.menu-botao span:nth-child(3){top:25px}
+.menu-botao[aria-expanded="true"]{background:var(--azul-100)}
+.menu-botao[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.menu-botao[aria-expanded="true"] span:nth-child(2){opacity:0}
+.menu-botao[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+@media(max-width:1100px){.menu-itens{gap:18px}}
 @media(max-width:960px){
+  body{padding-top:69px}
+  body.menu-aberto{overflow:hidden}
+  .navbar .container{height:64px;width:100%;padding:0 12px 0 16px;gap:12px}
+  .marca{gap:12px}.marca img{height:30px}.marca .divisor{height:28px}
+  .marca strong{font-size:22px;font-weight:800;letter-spacing:1.5px}
   .menu-botao{display:block}
-  .menu{display:none;position:absolute;left:0;right:0;top:100%;background:#fff;flex-direction:column;height:auto;gap:0;border-bottom:1px solid var(--n200);z-index:20;padding:8px 24px}
+  /* Menu aberto: painel em tela cheia abaixo do cabeçalho */
+  .menu{display:none;position:fixed;left:0;right:0;top:69px;bottom:0;height:auto;flex-direction:column;justify-content:space-between;background:#fff;overflow-y:auto;z-index:20}
   .menu.aberto{display:flex}
-  .menu a{padding:12px 0;margin:0;border-bottom:1px solid var(--n100)}
+  .menu-itens{flex-direction:column;gap:0;height:auto;padding:16px 12px 16px 12px}
+  .menu-grupo{display:block}
+  .menu-linha{display:flex;align-items:center}
+  .menu-linha a{flex:1}
+  .menu a{margin:0;padding:14px 16px;font-size:16px;font-weight:500;color:var(--ink);border:0;border-radius:0 16px 16px 0}
+  .menu a[aria-current="page"]{border:0;background:var(--azul-100);color:var(--azul-700);font-weight:700}
+  .menu-grupo.aberto .menu-linha a{color:var(--azul-700)}
+  .menu-expandir{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:none;color:var(--n400);cursor:pointer}
+  .menu-expandir svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s ease}
+  .menu-grupo.aberto .menu-expandir{color:var(--azul-700)}
+  .menu-grupo.aberto .menu-expandir svg{transform:rotate(180deg)}
+  .menu-grupo.aberto .submenu{display:block}
+  .submenu{margin:0 0 6px 0;border-left:2px solid var(--n200)}
+  .menu .submenu a{padding:9px 16px 9px 32px;font-size:14px;font-weight:400;color:var(--n600);border-radius:0}
+  .menu .submenu a.atual{color:var(--azul-700);font-weight:700}
+  .menu-rodape{display:flex;flex-direction:column;gap:4px;padding:16px 28px 20px;background:var(--n100);font-size:12px;color:var(--n600)}
+  .menu-selo{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--verde-700)}
+  .menu-selo[hidden]{display:none}
+  .menu-selo::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--verde-500)}
+  .menu-selo.demo{color:#6b5200}.menu-selo.demo::before{background:var(--banana)}
 }
 
 /* ---------- Rodapé ---------- */
@@ -124,7 +159,8 @@ a{color:inherit}
 .abas button:hover{color:var(--ink)}
 .abas button[aria-pressed="true"]{background:var(--cor,var(--azul-700));color:#fff}
 .duas-colunas{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;margin-top:6px}
-@media(max-width:900px){.duas-colunas{grid-template-columns:1fr}}
+.duas-colunas.comparativos{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
+@media(max-width:900px){.duas-colunas,.duas-colunas.comparativos{grid-template-columns:1fr}}
 .legenda-mapa{display:flex;gap:6px;justify-content:center;align-items:center;font-size:12px;color:var(--n600);margin-top:4px}
 .legenda-mapa i{width:24px;height:12px;display:inline-block;border-radius:2px}
 
@@ -289,3 +325,93 @@ a{color:inherit}
 #c-paises .legenda-polos{margin:0 0 8px}
 @media(max-width:900px){.panorama{grid-template-columns:1fr;gap:24px}.panorama>div+div{border-left:0;padding-left:0;border-top:1px solid var(--n200);padding-top:20px}}
 @media(max-width:1000px){.kpis.kpis-3{grid-template-columns:1fr}}
+
+/* ---------- Celular (Figma "Telas · Mobile", 390 px) ---------- */
+.so-mobile,.botao-filtros{display:none}
+.botao-filtros .icone{display:inline-flex;flex-direction:column;align-items:center;gap:3px}
+.botao-filtros .icone i{display:block;height:2px;border-radius:1px;background:var(--azul-700)}
+.botao-filtros .icone i:nth-child(1){width:14px}.botao-filtros .icone i:nth-child(2){width:10px}.botao-filtros .icone i:nth-child(3){width:6px}
+.comparativo-barras{display:none;flex-direction:column;gap:12px}
+.comp-topo{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--ink);margin-bottom:4px}
+.comp-topo b{color:var(--preto);white-space:nowrap}
+.comp-trilho{height:8px;border-radius:4px;background:var(--n100);overflow:hidden}
+.comp-trilho i{display:block;height:100%;border-radius:4px}
+.ver-mais{margin-top:10px;padding:6px 0;border:0;background:none;font:inherit;font-size:14px;font-weight:700;color:var(--azul-700);cursor:pointer}
+.dica-rolagem{margin:10px 0 0;font-size:12px;color:var(--n400)}
+@media(max-width:640px){
+  .so-desktop{display:none!important}
+  .so-mobile{display:revert}
+  .container{width:calc(100% - 32px)}
+  .subnav-seta{display:none!important}
+  .subnav-trilho{padding:12px 0}
+  /* Cabeçalho da página */
+  .cabecalho-pagina{padding:20px 0}
+  .cabecalho-pagina .topo{gap:12px}
+  .cabecalho-pagina .selo{display:none}
+  .caminho{font-size:12px;gap:6px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
+  .so-mobile[hidden]{display:none}
+  .cabecalho-pagina h1{margin:12px 0;font-size:30px;font-weight:800;line-height:1.15}
+  .cabecalho-pagina .sub{font-size:14px;line-height:21px;color:var(--ink)}
+  .botao-filtros{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:10px 14px;border:1px solid var(--azul-700);border-radius:4px;background:#fff;font:inherit;font-size:14px;font-weight:700;color:var(--azul-700);cursor:pointer}
+  .botao-filtros[aria-expanded="true"]{background:var(--azul-50)}
+  .filtros{display:none;flex-direction:column;gap:12px;margin-top:14px}
+  .filtros.aberto{display:flex}
+  .filtro select{width:100%}
+  /* Conteúdo */
+  .pagina{padding:16px 0 32px}
+  .cartao{padding:16px;border-radius:6px;margin-bottom:16px}
+  .cartao h2,.cartao h3.titulo{font-size:16px}
+  .cartao .subtitulo{font-size:12px;margin-bottom:12px}
+  .cartao .fonte{font-size:11px}
+  .grade-2{gap:16px}
+  .grade-2+.cartao,.grade-2+.grade-2{margin-top:16px}
+  .duas-colunas{gap:16px}
+  .grafico{height:230px}
+  .grafico.alto{height:260px}
+  #g-polos{height:380px}
+  .kpis,.kpis.kpis-3{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+  .kpis.kpis-3>:last-child:nth-child(odd){grid-column:1/-1}
+  .kpis .kpi{padding:12px 14px;margin:0}
+  .kpi .rotulo{font-size:12px}
+  .kpi .valor{font-size:24px;margin:2px 0}
+  .kpi .valor small{font-size:12px}
+  .kpi .variacao{font-size:11px}
+  /* Seletor de métrica: uma linha só, rolando para o lado */
+  .cartao-topo{flex-direction:column;gap:12px;margin-bottom:12px}
+  .cartao-topo .subtitulo{margin-bottom:0}
+  .abas{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}
+  .abas::-webkit-scrollbar{display:none}
+  .abas button{flex:none;white-space:nowrap}
+  .abas-vista{display:inline-flex;margin-bottom:12px}
+  /* Comparativo: barras horizontais no lugar do gráfico em log */
+  #g-comparativo{display:none}
+  .comparativo-barras{display:flex}
+  /* Municípios: abas Ranking / Mapa de bolhas */
+  .bolhas[data-vista="ranking"] .bolhas-mapa,.bolhas[data-vista="mapa"] .ranking{display:none}
+  .mapa-wrap .grafico{height:340px}
+  .ranking h3,.ranking>p{display:none}
+  .ranking li{grid-template-columns:22px minmax(0,1fr) auto;grid-template-areas:"pos nome num" ". barra barra";gap:4px 6px;padding:6px 0}
+  .ranking .pos{grid-area:pos;font-size:13px;color:var(--ink)}
+  .ranking .nome{grid-area:nome;font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ranking .num{grid-area:num}
+  .ranking .barra{grid-area:barra;height:6px}
+  .ranking .ponto{display:none}
+  .ranking li.extra{display:none}
+  .ranking ol.completo li.extra{display:grid}
+  /* Tabela de resumo */
+  .tabela{font-size:12px;white-space:nowrap}
+  .tabela th,.tabela td{padding:9px 10px}
+  /* Mercado Externo */
+  .etiqueta-fixo{display:none}
+  .panorama .destaque{font-size:18px}
+  .panorama .destaque span{font-size:13px}
+  .secao-titulo{margin:24px 0 16px}
+  .secao-titulo h2{font-size:20px}
+  .rosca{grid-template-columns:120px minmax(0,1fr);gap:16px}
+  .rosca-grafico{height:140px}
+  .rosca-legenda{gap:6px;max-width:none}
+  .rosca-legenda li{font-size:12px}
+  /* Rodapé */
+  .rodape .colunas{gap:20px;padding:32px 0 20px}
+  .rodape .colunas>div:empty{display:none}
+}

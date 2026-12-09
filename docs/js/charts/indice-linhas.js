@@ -1,4 +1,4 @@
-import { iniciar, aviso, TEXTO, GRADE, pontaFinal } from './base.js';
+import { iniciar, aviso, TEXTO, GRADE, pontaFinal, ajustarLegenda } from './base.js';
 import { COR } from '../config-site.js';
 import { nf } from '../formatadores.js';
 
@@ -32,4 +32,5 @@ export function desenharIndice(id, ind) {
     yAxis: { type: 'value', scale: true, axisLabel: { ...TEXTO, formatter: (v) => nf(v, 0) }, splitLine: GRADE },
     series,
   }, true);
+  ajustarLegenda(g, series.map((s) => s.name));
 }

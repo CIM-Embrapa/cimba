@@ -1,4 +1,4 @@
-import { iniciar, aviso, TEXTO, GRADE, pontaFinal } from './base.js';
+import { iniciar, aviso, TEXTO, GRADE, pontaFinal, ajustarLegenda } from './base.js';
 import { COR_POLO } from '../config-site.js';
 import { nf } from '../formatadores.js';
 
@@ -27,4 +27,5 @@ export function desenharLinhasPolos(id, anos, polos) {
     yAxis: { type: 'value', axisLabel: { ...TEXTO, formatter: (v) => nf(v, 0) }, splitLine: GRADE },
     series,
   }, true);
+  ajustarLegenda(g, series.map((s) => s.name), { itemGap: 18 });
 }

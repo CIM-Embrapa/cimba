@@ -7,6 +7,7 @@ import { METRICAS, POLOS } from '../config-site.js';
 import { ultimos, escapar } from '../formatadores.js';
 import { desenharSerie } from '../charts/serie-area.js';
 import { desenharBarrasMunicipios } from '../charts/barras-municipios.js';
+import { mostrarAbaAtiva } from '../charts/base.js';
 
 const PERIODOS = [[10, 'Últimos 10 anos'], [15, 'Últimos 15 anos'], [20, 'Últimos 20 anos'], [0, 'Todo o período']];
 const MAX_MUNICIPIOS = 5;
@@ -72,6 +73,7 @@ export async function iniciarPolo(slug) {
   function atualizarMetrica() {
     const m = METRICAS[estado.metrica];
     document.querySelectorAll('#abas-metrica button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === estado.metrica)));
+    mostrarAbaAtiva('abas-metrica');
     const serie = d.series[estado.metrica];
     const anos = ultimos(d.anos, estado.periodo);
     document.getElementById('sub-serie').textContent = `Série histórica · ${m.rotulo} (${m.longo})`;

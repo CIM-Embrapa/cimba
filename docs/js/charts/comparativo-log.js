@@ -4,6 +4,20 @@ import { nf } from '../formatadores.js';
 
 const ORDEM = ['area_destinada', 'area_colhida', 'produtividade', 'quantidade_mil_t', 'vbp_milhoes'];
 
+/**
+ * Versão mobile do comparativo (Figma "Mobile · Mercado Interno"): barras horizontais em HTML,
+ * comprimento proporcional ao log10 do valor, com rótulo acima e valor à direita.
+ */
+export function comparativoBarrasHTML(kpis) {
+  const itens = ORDEM.map((k) => ({ v: kpis[k]?.valor, m: METRICAS[k] })).filter((i) => i.v > 0);
+  if (!itens.length) return '<div class="aviso-grafico">Dados indisponíveis.</div>';
+  const maxLog = Math.max(...itens.map((i) => Math.log10(Math.max(i.v, 1))), 1);
+  return itens.map(({ v, m }) => `<div class="comp-item">
+      <div class="comp-topo"><span>${m.rotulo}</span><b>${nf(v, m.decimais)} ${m.unidade}</b></div>
+      <div class="comp-trilho"><i style="width:${Math.max(2, (Math.log10(Math.max(v, 1)) / maxLog) * 100)}%;background:${m.cor}"></i></div>
+    </div>`).join('');
+}
+
 /** Barras em escala logarítmica comparando as métricas do último ano. kpis = bloco "kpis" do JSON. */
 export function desenharComparativo(id, kpis) {
   const g = iniciar(id);

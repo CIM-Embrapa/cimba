@@ -1,5 +1,5 @@
 // Gráficos da tela Mercado Externo · Mundo (FAOSTAT). Mesmo padrão visual dos gráficos do Mercado Interno.
-import { iniciar, aviso, TEXTO, GRADE, pontaFinal } from './base.js';
+import { iniciar, aviso, TEXTO, GRADE, pontaFinal, ajustarLegenda } from './base.js';
 import { COR } from '../config-site.js';
 import { nf, escapar } from '../formatadores.js';
 
@@ -31,6 +31,7 @@ export function desenharLinhas(id, anos, series, { decimais = 1, unidade = '' } 
         lineStyle: { width: 2.2, color: s.cor }, itemStyle: { color: s.cor }, markPoint: pontaFinal(s.cor, anos[u], s.dados[u]) };
     }),
   }, true);
+  ajustarLegenda(g, validas.map((s) => s.nome));
 }
 
 /** Barras verticais de produtividade por país; o Brasil em amarelo (destaque). */
@@ -38,18 +39,28 @@ export function desenharProdutividadePaises(id, itens) {
   const g = iniciar(id);
   if (!g) return;
   if (!itens || !itens.length) return aviso(id, 'Sem dados de produtividade por país.');
+  // Celular (Figma "Mobile · Mundo"): barras horizontais, um país por linha, com o nome à esquerda.
+  const el = document.getElementById(id);
+  const deitado = matchMedia('(max-width: 640px)').matches;
+  el.style.height = deitado ? `${itens.length * 26 + 16}px` : '';
+  g.resize();
+  const categorias = { type: 'category', data: itens.map((i) => i.nome), axisTick: { show: false },
+    axisLabel: { ...TEXTO, interval: 0, ...(deitado ? { color: GRAFITE, fontSize: 11,
+      rich: { b: { fontWeight: 700, color: '#000', fontSize: 11 } },
+      formatter: (v) => (itens.find((i) => i.nome === v)?.brasil ? `{b|${v}}` : v) } : {}) },
+    axisLine: { show: !deitado, lineStyle: { color: '#e6e6e6' } }, inverse: deitado };
+  const valores = { type: 'value', axisLabel: { ...TEXTO, show: !deitado }, splitLine: { ...GRADE, show: !deitado } };
   g.setOption({
     animation: false,
-    grid: { left: 40, right: 16, top: 28, bottom: 30 },
+    grid: deitado ? { left: 4, right: 40, top: 4, bottom: 4, containLabel: true } : { left: 40, right: 16, top: 28, bottom: 30 },
     tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' },
       formatter: (p) => { const i = itens[p[0].dataIndex];
         return `<b>${escapar(i.nome)}</b><br>${nf(i.produtividade, 1)} t/ha<br>Produção: ${nf(i.producao_mil_t, 0)} mil t`; } },
-    xAxis: { type: 'category', data: itens.map((i) => i.nome), axisTick: { show: false }, axisLabel: { ...TEXTO, interval: 0 },
-      axisLine: { lineStyle: { color: '#e6e6e6' } } },
-    yAxis: { type: 'value', axisLabel: TEXTO, splitLine: GRADE },
-    series: [{ type: 'bar', barMaxWidth: 42,
+    xAxis: deitado ? valores : categorias,
+    yAxis: deitado ? categorias : valores,
+    series: [{ type: 'bar', barMaxWidth: deitado ? 16 : 42,
       data: itens.map((i) => ({ value: i.produtividade, itemStyle: { color: i.brasil ? COR.banana : COR.verde } })),
-      label: { show: true, position: 'top', ...TEXTO, color: GRAFITE, fontWeight: 700, formatter: (p) => nf(p.value, 1) } }],
+      label: { show: true, position: deitado ? 'right' : 'top', ...TEXTO, color: GRAFITE, fontWeight: 700, formatter: (p) => nf(p.value, 1) } }],
   }, true);
 }
 
@@ -63,12 +74,13 @@ export function desenharRosca(idGrafico, idLegenda, itens) {
   if (!itens || !itens.length) { if (leg) leg.innerHTML = ''; return aviso(idGrafico, 'Sem dados de comércio.'); }
   const cor = (i, nome) => (nome === 'Outros' ? CINZA : CORES_ROSCA[i % CORES_ROSCA.length]);
   const lider = itens[0];
+  const pequena = g.getWidth() < 200;   // rosca menor no celular
   g.setOption({
     animation: false,
     tooltip: { trigger: 'item', formatter: (p) => `${escapar(p.name)}: ${nf(p.value, 1)}%` },
     graphic: [
-      { type: 'text', left: 'center', top: '40%', style: { text: `${nf(lider.pct, 0)}%`, font: '700 30px Roboto, sans-serif', fill: '#000', textAlign: 'center' } },
-      { type: 'text', left: 'center', top: '58%', style: { text: lider.nome, font: '13px Roboto, sans-serif', fill: GRAFITE, textAlign: 'center' } },
+      { type: 'text', left: 'center', top: '40%', style: { text: `${nf(lider.pct, 0)}%`, font: `700 ${pequena ? 22 : 30}px Roboto, sans-serif`, fill: '#000', textAlign: 'center' } },
+      { type: 'text', left: 'center', top: '58%', style: { text: lider.nome, font: `${pequena ? 11 : 13}px Roboto, sans-serif`, fill: GRAFITE, textAlign: 'center' } },
     ],
     series: [{ type: 'pie', radius: ['56%', '92%'], center: ['50%', '50%'], startAngle: 90, label: { show: false },
       itemStyle: { borderColor: '#fff', borderWidth: 2 },
@@ -109,7 +121,8 @@ export function desenharDesempenho(id, itens) {
     tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' },
       formatter: (p) => { const i = itens[p[0].dataIndex]; const fmt = (x) => (x == null ? '—' : nf(x, 0));
         return `<b>${escapar(i.nome)}</b><br>${sinal(i.var_pct)}<br><span style="color:${CINZA}">${fmt(i.anterior)} → ${fmt(i.atual)}</span>`; } },
-    xAxis: { type: 'category', data: itens.map((i) => i.nome), axisTick: { show: false }, axisLabel: { ...TEXTO, interval: 0 },
+    xAxis: { type: 'category', data: itens.map((i) => i.nome), axisTick: { show: false },
+      axisLabel: { ...TEXTO, interval: 0, fontSize: g.getWidth() < 500 ? 9.5 : TEXTO.fontSize },   // 10px no celular (Figma)
       axisLine: { onZero: true, lineStyle: { color: GRAFITE } } },
     yAxis: { type: 'value', min: -limite, max: limite, axisLabel: { ...TEXTO, formatter: (v) => `${nf(v, 0)}%` }, splitLine: GRADE },
     series: [{ type: 'bar', barMaxWidth: 34, data: dados,
