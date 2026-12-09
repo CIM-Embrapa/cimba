@@ -18,8 +18,8 @@ def ler(saida=None) -> dict:
     return {"datasets": []}
 
 
-def atualizar(prefixo: str, novos: list, demo: bool = False, saida=None):
-    """Troca as entradas cujo id começa com `prefixo` por `novos` e mantém as demais.
+def atualizar(prefixo: str | tuple, novos: list, demo: bool = False, saida=None):
+    """Troca as entradas cujo id começa com `prefixo` (texto ou tupla de textos) por `novos` e mantém as demais.
     Cada entrada recebe atualizado_em e demo; o topo guarda a data mais recente e
     demo=True se QUALQUER conjunto ainda for fictício."""
     saida = saida or config.OUT

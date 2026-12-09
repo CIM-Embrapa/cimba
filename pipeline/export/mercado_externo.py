@@ -123,7 +123,7 @@ def gerar(prod: pd.DataFrame, com: pd.DataFrame, fonte_atualizada: dict, demo: b
     j = montar_mundo(prod, com, fonte_atualizada, demo)
     caminho = "mercado-externo/mundo.json"
     gravar(saida / caminho, j)
-    manifest.atualizar("me-", [{"id": "me-mundo", "caminho": caminho, "fonte": FONTE, "periodicidade": "anual",
+    manifest.atualizar("me-mundo", [{"id": "me-mundo", "caminho": caminho, "fonte": FONTE, "periodicidade": "anual",
                                 "ultimo_ano": j["meta"]["ultimo_ano"],
                                 "ultimo_ano_comercio": j["meta"]["ultimo_ano_comercio"],
                                 "fonte_atualizada_em": fonte_atualizada}], demo=demo, saida=saida)

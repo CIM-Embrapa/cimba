@@ -64,3 +64,32 @@ def validar_faostat(prod: pd.DataFrame, com: pd.DataFrame):
         erros.append("exportação mundial ausente")
     if erros:
         raise ErroValidacao("; ".join(erros))
+
+
+def validar_comex(dados: dict, atualizacao: dict | None = None):
+    """Checagens do Comex Stat antes de publicar. dados = {'export': df, 'import': df} já classificados."""
+    erros = []
+    for fluxo, df in dados.items():
+        if df.empty:
+            erros.append(f"[{fluxo}] nenhuma linha")
+            continue
+        for c in ("fob", "kg"):
+            if (df[c] < 0).any():
+                erros.append(f"[{fluxo}] valores negativos em {c}")
+        if atualizacao and atualizacao.get("year"):
+            ano, mes = int(atualizacao["year"]), int(atualizacao["monthNumber"])
+            depois = df[(df["ano"] > ano) | ((df["ano"] == ano) & (df["mes"] > mes))]
+            if not depois.empty:
+                erros.append(f"[{fluxo}] há dados depois do último mês publicado ({mes:02d}/{ano})")
+    exp = dados.get("export")
+    if exp is not None and not exp.empty:
+        ano = int(exp["ano"].max())             # dois últimos anos: o atual pode ter só janeiro
+        ultimo = exp[(exp["ano"] >= ano - 1) & (exp["produto"] == "banana")]
+        if ultimo["kg"].sum() <= 0:
+            erros.append(f"exportação de banana zerada em {ano - 1}–{ano}")
+        else:                                   # banana exportada custa da ordem de US$ 0,1 a 3 por kg
+            preco = ultimo["fob"].sum() / ultimo["kg"].sum()
+            if not 0.05 <= preco <= 5:
+                erros.append(f"preço médio de exportação implausível em {ano - 1}–{ano}: US$ {preco:.2f}/kg")
+    if erros:
+        raise ErroValidacao("; ".join(erros))

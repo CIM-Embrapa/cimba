@@ -60,3 +60,21 @@ FAOSTAT_BRASIL = 21
 FAOSTAT_CONTINENTES = {5100: "África", 5200: "América", 5300: "Ásia", 5400: "Europa", 5500: "Oceania"}
 # Agregados que duplicariam países nos rankings ("China" = continental + Taiwan + Hong Kong + Macau)
 FAOSTAT_EXCLUIR_RANKING = {351}
+
+# --- Comex Stat (mercado externo · exportações e importações brasileiras) ------
+# API pública do MDIC (sem token). Atualização MENSAL: os dados do mês saem no início do mês seguinte.
+COMEX_API = "https://api-comexstat.mdic.gov.br"
+COMEX_ANO_INICIAL = 1997
+# Produto exibido -> códigos NCM. Só entram códigos EXCLUSIVOS da banana:
+#   - 0803 é "banana fresca OU seca": a NCM não separa a seca da fresca;
+#   - 1106.30.00 (farinhas de frutas do capítulo 8) mistura outras frutas (açaí etc.), por isso fica de fora;
+#   - 0803.00.00 vale até 2011 e incluía a banana-da-terra, separada em 0803.10.00 a partir de 2012.
+COMEX_PRODUTOS = {
+    "banana": {"nome": "Banana", "ncm": ["08030000", "08039000"]},
+    "banana-da-terra": {"nome": "Banana-da-terra", "ncm": ["08031000"]},
+    "pure": {"nome": "Purê de banana", "ncm": ["20079923"]},
+}
+# Via de transporte (como a API devolve) -> grupo exibido. O que não estiver aqui vira "Outras".
+COMEX_VIAS = {"MARITIMA": "Marítima", "RODOVIARIA": "Rodoviária", "AEREA": "Aérea", "FLUVIAL": "Fluvial"}
+COMEX_VIAS_ORDEM = ["Marítima", "Rodoviária", "Aérea", "Fluvial", "Outras"]
+COMEX_FLUXOS = {"export": "exportacoes", "import": "importacoes"}

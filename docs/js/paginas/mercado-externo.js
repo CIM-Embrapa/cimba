@@ -1,19 +1,15 @@
-// Mercado Externo · Mundo (FAOSTAT). Exportações/Importações Brasileiras entram na próxima etapa (ComexStat).
+// Mercado Externo · Mundo (FAOSTAT). Exportações/Importações Brasileiras: comercio-brasil.js (Comex Stat).
 import { montarNavbar } from '../componentes/navbar.js';
 import { montarRodape } from '../componentes/rodape.js';
 import { montarCabecalho, textoSelo } from '../componentes/cabecalho-pagina.js';
 import { montarSubnav } from '../componentes/subnav.js';
 import { cartao, caixaGrafico } from '../componentes/cartao.js';
 import { getJSON } from '../api.js';
-import { COR } from '../config-site.js';
+import { COR, SUBNAV_MERCADO_EXTERNO } from '../config-site.js';
 import { nf, pct, ultimos, escapar } from '../formatadores.js';
 import { desenharLinhas, desenharProdutividadePaises, desenharRosca, desenharDesempenho, CINZA, GRAFITE } from '../charts/mundo.js';
 
-const SUBNAV = [
-  { slug: 'exportacoes', nome: 'Exportações Brasileiras', href: 'em-construcao.html?secao=Exporta%C3%A7%C3%B5es%20Brasileiras' },
-  { slug: 'importacoes', nome: 'Importações Brasileiras', href: 'em-construcao.html?secao=Importa%C3%A7%C3%B5es%20Brasileiras' },
-  { slug: 'mundo', nome: 'Mundo', href: 'mercado-externo.html' },
-];
+const SUBNAV = SUBNAV_MERCADO_EXTERNO;
 const PERIODOS = [[10, 'Últimos 10 anos'], [20, 'Últimos 20 anos'], [30, 'Últimos 30 anos'], [0, 'Todo o período']];
 const INDICADORES = [['volume', 'Volume (toneladas)'], ['valor', 'Valor (US$)']];
 const raiz = document.getElementById('conteudo');
@@ -32,7 +28,7 @@ async function iniciar() {
     return;
   }
   montarCabecalho({
-    caminho: [{ rotulo: 'Mercado Externo', href: 'mercado-externo.html' }], atual: 'Mundo', titulo: 'Mundo',
+    caminho: [{ rotulo: 'Mercado Externo', href: 'exportacoes.html' }], atual: 'Mundo', titulo: 'Mundo',
     subtitulo: 'Produção e produtividade, exportadores e importadores: onde a banana é produzida, quem a comercializa e como o Brasil se compara.',
     selo: textoSelo(manifest, 'me-mundo'),
     filtros: [

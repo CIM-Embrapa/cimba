@@ -6,11 +6,18 @@ export const MENU = [
   { id: 'inicio', rotulo: 'Início', href: 'index.html' },
   { id: 'mapa', rotulo: 'Mapa', href: 'em-construcao.html?secao=Mapa' },
   { id: 'mercado-interno', rotulo: 'Mercado Interno', href: 'mercado-interno.html' },
-  { id: 'mercado-externo', rotulo: 'Mercado Externo', href: 'mercado-externo.html' },
+  { id: 'mercado-externo', rotulo: 'Mercado Externo', href: 'exportacoes.html' },
   { id: 'mercado-trabalho', rotulo: 'Mercado de Trabalho', href: 'em-construcao.html?secao=Mercado%20de%20Trabalho' },
   { id: 'cotacao', rotulo: 'Cotação', href: 'em-construcao.html?secao=Cota%C3%A7%C3%A3o' },
   { id: 'sobre', rotulo: 'Sobre', href: 'sobre.html' },
   { id: 'explorar', rotulo: 'Explorar', href: 'explorar.html' },
+];
+
+// Submenu do Mercado Externo (mesma ordem do protótipo)
+export const SUBNAV_MERCADO_EXTERNO = [
+  { slug: 'exportacoes', nome: 'Exportações Brasileiras', href: 'exportacoes.html' },
+  { slug: 'importacoes', nome: 'Importações Brasileiras', href: 'importacoes.html' },
+  { slug: 'mundo', nome: 'Mundo', href: 'mercado-externo.html' },
 ];
 
 // Polos do protótipo (a ordem é a do submenu). slug = nome do arquivo em data/mercado-interno/polos/

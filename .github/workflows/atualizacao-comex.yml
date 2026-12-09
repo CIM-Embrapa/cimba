@@ -1,0 +1,54 @@
+name: atualizacao-comex
+# Comex Stat (telas Mercado Externo · Exportações e Importações Brasileiras) é MENSAL:
+# os dados de um mês saem na primeira ou segunda semana do mês seguinte.
+#
+# Estratégia (igual à da PAM e do FAOSTAT):
+#   1) Roda toda terça e sexta (cron abaixo — ajuste aqui).
+#   2) Pergunta à API só a DATA da última carga (requisição leve). Se for a mesma já
+#      publicada, para sem baixar nada (--so-se-novo).
+#   3) "Run workflow" manual permite forçar a consulta completa (alguns MB, < 1 min).
+#
+# Formato do cron: minuto hora dia-do-mês mês dia-da-semana (horário UTC).
+on:
+  schedule:
+    - cron: "0 11 * * 2,5"    # terças e sextas, 08:00 de Brasília
+  workflow_dispatch:
+    inputs:
+      forcar:
+        description: "Consultar tudo mesmo que o Comex Stat não tenha carga nova"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: atualizacao-dados      # nunca roda junto com outra atualização que faça commit
+  cancel-in-progress: false
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      - name: Pipeline
+        run: |
+          if [ "${{ inputs.forcar }}" = "true" ]; then
+            python -m pipeline.run_comex
+          else
+            python -m pipeline.run_comex --so-se-novo
+          fi
+      - name: Commitar só se houve mudança
+        run: |
+          git config user.name "cimba-bot"
+          git config user.email "cimba-bot@users.noreply.github.com"
+          git add docs/data
+          git diff --cached --quiet && exit 0
+          git commit -m "dados: Comex Stat $(date -u +%F)"
+          git pull --rebase origin main && git push

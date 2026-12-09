@@ -267,3 +267,23 @@ a{color:inherit}
 .rosca-legenda i{width:10px;height:10px;border-radius:50%}
 .rosca-legenda b{font-weight:700;color:var(--preto)}
 @media(max-width:560px){.rosca{grid-template-columns:1fr}.rosca-grafico{height:200px}}
+/* Mercado Externo · Exportações e Importações (Comex Stat) */
+.etiqueta-fixo{font-size:11px;font-weight:500;color:#6b5200;background:#fff4cc;border:1px solid #f2d675;padding:3px 8px;border-radius:4px;white-space:nowrap;cursor:help}
+.panorama{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin-top:4px}
+.panorama>div+div{border-left:1px solid var(--n200);padding-left:28px}
+.panorama .pergunta{margin:0 0 4px;font-size:12px;font-weight:700;color:var(--ink)}
+.panorama .destaque{margin:0 0 14px;font-size:22px;font-weight:700;color:var(--preto);line-height:1.25}
+.panorama .destaque span{margin-left:6px;font-size:15px;color:var(--verde-700)}
+.panorama .destaque.azul span{color:var(--azul-700)}
+.barras-h{display:grid;grid-template-columns:max-content 1fr;gap:8px 12px;align-items:center}
+.barras-h .nome{font-size:12px;color:var(--n600);text-align:right}
+.barras-h .trilho{display:flex;align-items:center;gap:8px;min-width:0}
+.barras-h .barra{display:block;height:18px;border-radius:2px;max-width:calc(100% - 64px)}
+.barras-h .barra.verde{background:#a8d5bf}.barras-h .barra.verde.lider{background:var(--verde-700)}
+.barras-h .barra.azul{background:var(--azul-300)}.barras-h .barra.azul.lider{background:var(--azul-700)}
+.barras-h b{font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap}
+.barras-h em{font-size:12px;font-style:normal;color:var(--n400)}
+.kpis.kpis-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+#c-paises .legenda-polos{margin:0 0 8px}
+@media(max-width:900px){.panorama{grid-template-columns:1fr;gap:24px}.panorama>div+div{border-left:0;padding-left:0;border-top:1px solid var(--n200);padding-top:20px}}
+@media(max-width:1000px){.kpis.kpis-3{grid-template-columns:1fr}}
