@@ -20,16 +20,41 @@ export async function carregarMalha() {
 
 export const AVISO_MALHA = 'Contorno dos estados indisponível. Salve o arquivo data/geo/br-uf.json (veja o LEIAME, seção “Mapas”).';
 
-/** Mapa coroplético por estado. mapa = { valores, classes } de uf.json; selecionado = sigla ou ''. */
-export function desenharMapaUF(id, mapa, { unidade, decimais, selecionado = '', aoClicar = () => {} }) {
+const COR_SELECIONADO = '#001f47';   // azul/900
+
+/** Converte '#rrggbb' em [r, g, b]. */
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+
+/** Escala de 5 classes (menor -> maior) misturando a cor da métrica com branco. */
+export function escalaMapa(cor) {
+  if (!cor) return CLASSES_MAPA;
+  const base = rgb(cor);
+  return [0.18, 0.38, 0.58, 0.8, 1].map((t) =>
+    `#${base.map((v) => Math.round(255 + (v - 255) * t).toString(16).padStart(2, '0')).join('')}`);
+}
+
+/** Cor da sigla legível sobre o fundo dado. */
+const corTexto = (fundo) => {
+  const [r, g, b] = rgb(fundo);
+  return (0.299 * r + 0.587 * g + 0.114 * b) < 150 ? '#ffffff' : '#454444';
+};
+
+/** Mapa coroplético por estado. mapa = { valores, classes } de uf.json; cor = cor da métrica (define a escala);
+ *  selecionado = sigla ou '' (fica em azul/900 com a sigla em branco). */
+export function desenharMapaUF(id, mapa, { unidade, decimais, cor, selecionado = '', aoClicar = () => {} }) {
   const g = iniciar(id);
   if (!g) return;
   if (!malhaPronta) return aviso(id, AVISO_MALHA);
+  const escala = escalaMapa(cor);
   const dados = Object.entries(UF).map(([sigla, [codigo, nome]]) => {
     const c = mapa.classes?.[sigla];
+    const sel = sigla === selecionado;
+    const fundo = sel ? COR_SELECIONADO : (c == null ? SEM_DADO_MAPA : escala[c]);
+    const texto = sel ? '#ffffff' : corTexto(fundo);
     return { name: codigo, sigla, nomeUF: nome, value: mapa.valores?.[sigla] ?? null,
-      itemStyle: { areaColor: c == null ? SEM_DADO_MAPA : CLASSES_MAPA[c],
-        borderColor: sigla === selecionado ? '#001f47' : '#ffffff', borderWidth: sigla === selecionado ? 1.6 : 0.7 } };
+      itemStyle: { areaColor: fundo, borderColor: '#ffffff', borderWidth: 0.7 },
+      label: { color: texto },
+      emphasis: { itemStyle: { areaColor: fundo }, label: { color: texto } } };
   });
   g.off('click');
   g.setOption({
@@ -40,13 +65,13 @@ export function desenharMapaUF(id, mapa, { unidade, decimais, selecionado = '', 
     } },
     series: [{ type: 'map', map: 'br-uf', nameProperty: 'codarea', roam: false, selectedMode: false,
       layoutCenter: ['50%', '50%'], layoutSize: '98%',
-      label: { show: true, fontSize: 9, color: '#555', fontWeight: 700, formatter: (p) => SIGLA_POR_CODIGO[p.name] || '' },
-      emphasis: { label: { color: '#000' }, itemStyle: { borderColor: '#001f47', borderWidth: 1.2 } },
+      label: { show: true, fontSize: 9, fontWeight: 700, formatter: (p) => SIGLA_POR_CODIGO[p.name] || '' },
+      emphasis: { itemStyle: { borderColor: COR_SELECIONADO, borderWidth: 1.2 } },
       data: dados }],
   }, true);
   g.on('click', (p) => aoClicar(SIGLA_POR_CODIGO[p.name]));
 }
 
-/** HTML da legenda "Menor ▢▢▢▢▢ Maior". */
-export const legendaMapaHTML = () =>
-  `<div class="legenda-mapa"><span>Menor</span>${CLASSES_MAPA.map((c) => `<i style="background:${c}"></i>`).join('')}<span>Maior</span></div>`;
+/** HTML da legenda "Menor ▢▢▢▢▢ Maior" na escala da métrica. */
+export const legendaMapaHTML = (cor) =>
+  `<div class="legenda-mapa"><span>Menor</span>${escalaMapa(cor).map((c) => `<i style="background:${c}"></i>`).join('')}<span>Maior</span></div>`;

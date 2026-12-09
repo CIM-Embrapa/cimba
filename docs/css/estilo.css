@@ -118,9 +118,11 @@ a{color:inherit}
 
 /* ---------- Abas de métrica ---------- */
 .cartao-topo{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:flex-start}
-.abas{display:flex;gap:2px;background:var(--azul-50);padding:3px;border-radius:6px;flex-wrap:wrap}
-.abas button{font:inherit;font-size:13px;color:var(--ink);background:none;border:0;padding:7px 14px;border-radius:4px;cursor:pointer}
-.abas button[aria-pressed="true"]{background:var(--azul-700);color:#fff;font-weight:500}
+/* Componente "Seletor" (Identidade Visual): o botão ativo usa a cor da métrica (--cor) */
+.abas{display:flex;gap:2px;background:var(--n100);padding:3px;border-radius:4px;flex-wrap:wrap}
+.abas button{font:inherit;font-size:12px;font-weight:500;line-height:normal;color:var(--n600);background:none;border:0;padding:5px 12px;border-radius:3px;cursor:pointer}
+.abas button:hover{color:var(--ink)}
+.abas button[aria-pressed="true"]{background:var(--cor,var(--azul-700));color:#fff}
 .duas-colunas{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;margin-top:6px}
 @media(max-width:900px){.duas-colunas{grid-template-columns:1fr}}
 .legenda-mapa{display:flex;gap:6px;justify-content:center;align-items:center;font-size:12px;color:var(--n600);margin-top:4px}
@@ -172,7 +174,7 @@ a{color:inherit}
 .link-forte:hover{text-decoration:underline}
 @media(max-width:900px){.projeto{grid-template-columns:1fr;gap:28px}.projeto .foto{height:280px}}
 .eixos{background:var(--verde-escuro);color:#fff}
-.eixos .kicker{color:var(--banana)}.eixos h2{color:#fff}.eixos .lead{color:#e8f3ea}
+.eixos .kicker{color:var(--banana)}.eixos h2{color:#fff}.eixos p.lead{color:#fff}
 .eixos-grade{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:32px}
 .eixo{display:flex;flex-direction:column;min-height:232px;padding:24px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);border-radius:6px;text-decoration:none;color:#fff}
 .eixo:hover{background:rgba(255,255,255,.16)}
@@ -194,7 +196,7 @@ a{color:inherit}
 .mapa-figura figcaption{margin-top:10px;text-align:right;font-size:12px;color:var(--n400)}
 @media(max-width:900px){.mapas{grid-template-columns:1fr;gap:28px}.mapas .imagem{height:260px}}
 .polos{background:linear-gradient(100deg,var(--azul-900) 0%,var(--azul-700) 100%);color:#fff}
-.polos .kicker{color:var(--banana)}.polos h2{color:#fff}.polos .lead{color:#e8eef6}
+.polos .kicker{color:var(--banana)}.polos h2{color:#fff}.polos p.lead{color:#fff}
 .polos-grade{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:32px}
 .polo-cartao{display:grid;grid-template-columns:4px 1fr auto;gap:12px;align-items:center;background:#fff;border-radius:4px;padding:14px 16px;text-decoration:none}
 .polo-cartao i{height:32px;border-radius:2px}

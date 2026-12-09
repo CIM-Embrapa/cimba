@@ -77,7 +77,7 @@ function montarEsqueleto() {
         <div><h2>Série histórica e mapa por estado</h2>
           <p class="subtitulo" id="sub-estados"></p></div>
         <div class="abas" id="abas-metrica" role="group" aria-label="Variável">
-          ${Object.entries(METRICAS).map(([k, m]) => `<button type="button" data-m="${k}" aria-pressed="${k === estado.metrica}">${m.rotulo}</button>`).join('')}
+          ${Object.entries(METRICAS).map(([k, m]) => `<button type="button" data-m="${k}" style="--cor:${m.cor}" aria-pressed="${k === estado.metrica}">${m.rotulo}</button>`).join('')}
         </div>
       </div>
       <div class="duas-colunas">
@@ -159,16 +159,16 @@ function atualizarEstados() {
   document.querySelectorAll('#abas-metrica button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === estado.metrica)));
   document.getElementById('sub-estados').textContent = `${m.rotulo} (${m.longo}) · ${nomeAtual()}`;
   const r = recorte(d);
-  desenharSerie('g-serie', r.anos, r.valores(estado.metrica), { decimais: m.decimais, unidade: m.unidade });
+  desenharSerie('g-serie', r.anos, r.valores(estado.metrica), { decimais: m.decimais, unidade: m.unidade, cor: m.cor });
   const mapa = ufs?.mapa?.metricas?.[estado.metrica];
   const elLeg = document.getElementById('leg-mapa');
   if (!mapa) {
     elLeg.innerHTML = '';
-    desenharMapaUF('g-mapa-uf', { valores: {}, classes: {} }, { unidade: m.unidade, decimais: m.decimais });
+    desenharMapaUF('g-mapa-uf', { valores: {}, classes: {} }, { unidade: m.unidade, decimais: m.decimais, cor: m.cor });
     return;
   }
-  elLeg.innerHTML = legendaMapaHTML();
-  desenharMapaUF('g-mapa-uf', mapa, { unidade: m.unidade, decimais: m.decimais, selecionado: estado.uf,
+  elLeg.innerHTML = legendaMapaHTML(m.cor);
+  desenharMapaUF('g-mapa-uf', mapa, { unidade: m.unidade, decimais: m.decimais, cor: m.cor, selecionado: estado.uf,
     aoClicar: (sigla) => { if (!sigla || !ufs.ufs[sigla]) return; estado.uf = sigla; document.getElementById('f-uf').value = sigla; atualizar(); } });
 }
 

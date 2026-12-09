@@ -49,7 +49,7 @@ export async function iniciarPolo(slug) {
         <div><h2>Evolução e distribuição no polo</h2>
           <p class="subtitulo">Escolha a métrica para atualizar o gráfico e o ranking de municípios.</p></div>
         <div class="abas" id="abas-metrica" role="group" aria-label="Variável">
-          ${Object.entries(METRICAS).map(([k, m]) => `<button type="button" data-m="${k}" aria-pressed="${k === estado.metrica}">${m.rotulo}</button>`).join('')}
+          ${Object.entries(METRICAS).map(([k, m]) => `<button type="button" data-m="${k}" style="--cor:${m.cor}" aria-pressed="${k === estado.metrica}">${m.rotulo}</button>`).join('')}
         </div>
       </div>
       <div class="duas-colunas">
@@ -75,7 +75,7 @@ export async function iniciarPolo(slug) {
     const serie = d.series[estado.metrica];
     const anos = ultimos(d.anos, estado.periodo);
     document.getElementById('sub-serie').textContent = `Série histórica · ${m.rotulo} (${m.longo})`;
-    desenharSerie('g-serie', anos, serie.slice(serie.length - anos.length), { decimais: m.decimais, unidade: m.unidade });
+    desenharSerie('g-serie', anos, serie.slice(serie.length - anos.length), { decimais: m.decimais, unidade: m.unidade, cor: m.cor });
     document.getElementById('sub-rank').textContent = `Municípios do polo · ${d.kpis.ano} (${m.longo})`;
     const itens = (d.ranking_municipios || []).filter((r) => r[estado.metrica] != null)
       .sort((a, b) => b[estado.metrica] - a[estado.metrica]).slice(0, MAX_MUNICIPIOS)

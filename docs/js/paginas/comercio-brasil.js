@@ -117,6 +117,7 @@ const fonte = () => `Fonte: Comex Stat (MDIC/SECEX) · valores FOB em US$ corren
 
 function montarEsqueleto() {
   raiz.innerHTML = `
+    <div class="kpis kpis-3" id="kpis"></div>
     <section class="cartao" id="c-panorama">
       <div class="cartao-topo">
         <div><h2>Panorama dos produtos ${TEXTOS.verbo}s</h2><p class="subtitulo" data-sub></p></div>
@@ -128,7 +129,6 @@ function montarEsqueleto() {
       </div>
       <p class="fonte">${escapar(fonte())} Preço médio = valor FOB ÷ volume. A classificação NCM não separa banana fresca de banana seca; até 2011 a banana-da-terra era registrada junto com “Banana”.</p>
     </section>
-    <div class="kpis kpis-3" id="kpis"></div>
     <div class="grade-2">
       ${cartao({ titulo: 'Principais países e vias', subtitulo: ' ', corpo: `<div class="legenda-polos" id="l-vias"></div>${caixaGrafico('g-paises')}`, fonte: fonte(), id: 'c-paises' })}
       ${cartao({ titulo: 'Volume por produto', subtitulo: ' ', corpo: caixaGrafico('g-produtos'), fonte: fonte(), id: 'c-produtos' })}
