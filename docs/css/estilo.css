@@ -326,6 +326,36 @@ a{color:inherit}
 @media(max-width:900px){.panorama{grid-template-columns:1fr;gap:24px}.panorama>div+div{border-left:0;padding-left:0;border-top:1px solid var(--n200);padding-top:20px}}
 @media(max-width:1000px){.kpis.kpis-3{grid-template-columns:1fr}}
 
+/* ---------- Mercado de Trabalho ---------- */
+.legenda-saldo{margin:0 0 4px}
+.barras-cheias{gap:8px 10px}
+.barras-cheias .barra{max-width:calc(100% - 56px)}
+.dica-mapa{margin:8px 0 0;font-size:12px;color:var(--n600)}
+.perfil{display:grid;grid-template-columns:minmax(190px,.8fr) minmax(0,1.6fr);gap:28px}
+.perfil-nota{margin:6px 0 0;font-size:11px;color:var(--n400)}
+.perfil h3{margin:0 0 12px;font-size:13px;font-weight:700;color:var(--ink)}
+.perfil .h{background:var(--verde-700)}.perfil .m{background:var(--banana)}
+.perfil .leg{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink);background:none}
+.perfil .leg::before{content:"";width:9px;height:9px;border-radius:1px}
+.perfil .leg.h::before{background:var(--verde-700)}.perfil .leg.m::before{background:var(--banana)}
+.barra-sexo{display:flex;gap:3px;height:20px}
+.barra-sexo i{display:block;border-radius:2px;min-width:2px}
+.perfil-numeros{display:flex;gap:28px;margin-top:22px}
+.perfil-numeros strong{display:block;font-size:28px;font-weight:700;color:var(--preto);line-height:1.25}
+.perfil-numeros small{font-size:12px;color:var(--n600);white-space:nowrap}
+.perfil-total{margin:22px 0 0;font-size:12px;font-weight:700;color:var(--ink)}
+.raca-cab,.raca-linha{display:grid;grid-template-columns:62px minmax(0,1fr) 58px 52px;gap:10px;align-items:center}
+.raca-cab{margin-bottom:6px;font-size:11px;color:var(--n600)}
+.raca-cab>span:nth-child(n+3){text-align:right}
+.legenda-sexo{display:flex;gap:14px}
+.raca-linha{padding:4px 0;font-size:12px;color:var(--ink)}
+.barra-raca{display:flex;height:17px;background:var(--n100)}
+.barra-raca i{display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:10px;font-weight:700;font-style:normal;white-space:nowrap}
+.barra-raca i.h{color:#fff}.barra-raca i.m{color:#3a3000}
+.raca-linha .pct{text-align:right;color:var(--preto)}
+.raca-linha .tot{text-align:right;color:var(--n600)}
+@media(max-width:1180px) and (min-width:901px){.perfil{grid-template-columns:1fr}}
+
 /* ---------- Celular (Figma "Telas · Mobile", 390 px) ---------- */
 .so-mobile,.botao-filtros{display:none}
 .botao-filtros .icone{display:inline-flex;flex-direction:column;align-items:center;gap:3px}
@@ -410,6 +440,18 @@ a{color:inherit}
   .rosca-grafico{height:140px}
   .rosca-legenda{gap:6px;max-width:none}
   .rosca-legenda li{font-size:12px}
+  /* Mercado de Trabalho */
+  .barras-h.so-mobile{display:grid}
+  .barras-cheias .nome{max-width:96px}
+  .perfil{grid-template-columns:1fr;gap:24px}
+  .perfil-numeros{margin-top:14px}
+  .perfil-numeros strong{font-size:26px}
+  .raca-linha{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"nome pct tot" "barra barra barra";gap:4px 0;padding:6px 0}
+  .raca-linha .nome{grid-area:nome;font-weight:700}
+  .raca-linha .pct{grid-area:pct;font-weight:400;color:var(--n600)}
+  .raca-linha .tot{grid-area:tot}
+  .barra-raca{grid-area:barra}
+  .perfil-total{margin-top:14px}
   /* Rodapé */
   .rodape .colunas{gap:20px;padding:32px 0 20px}
   .rodape .colunas>div:empty{display:none}

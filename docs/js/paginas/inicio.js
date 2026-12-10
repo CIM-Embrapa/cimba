@@ -6,7 +6,7 @@ import { POLOS, NOME_COMPLETO } from '../config-site.js';
 const EIXOS = [
   ['01', 'Mercado Interno', 'Área, produtividade, volume e valor da produção por região.', 'mercado-interno.html'],
   ['02', 'Mercado Externo', 'Exportações, importações e o cenário mundial da banana.', 'exportacoes.html'],
-  ['03', 'Mercado de Trabalho', 'Empregos e salários na cadeia produtiva.', 'em-construcao.html?secao=Mercado%20de%20Trabalho'],
+  ['03', 'Mercado de Trabalho', 'Empregos e salários na cadeia produtiva.', 'mercado-trabalho.html'],
   ['04', 'Cotação', 'Preços ao produtor, deflacionados, e custos de produção.', 'em-construcao.html?secao=Cota%C3%A7%C3%A3o'],
 ];
 

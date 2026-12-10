@@ -8,3 +8,4 @@ data/raw/faostat/
 
 # a planilha de trabalho fica só no seu computador
 data/referencia/*.xlsx
+data/raw/caged/

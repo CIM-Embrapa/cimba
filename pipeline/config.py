@@ -78,3 +78,17 @@ COMEX_PRODUTOS = {
 COMEX_VIAS = {"MARITIMA": "Marítima", "RODOVIARIA": "Rodoviária", "AEREA": "Aérea", "FLUVIAL": "Fluvial"}
 COMEX_VIAS_ORDEM = ["Marítima", "Rodoviária", "Aérea", "Fluvial", "Outras"]
 COMEX_FLUXOS = {"export": "exportacoes", "import": "importacoes"}
+
+# --- Novo CAGED (mercado de trabalho) ------------------------------------------
+# Microdados baixados direto do FTP público do PDET/MTE (só os arquivos que ainda não têm recorte).
+CAGED_FTP_HOST = "ftp.mtps.gov.br"
+CAGED_FTP_DIR = "/pdet/microdados/NOVO CAGED"
+CAGED_RECORTES = ROOT / "data" / "caged"     # recortes da CNAE da banana (.csv.gz), versionados no git
+CAGED_SUBCLASSE = 133402            # CNAE 0133-4/02 "Cultivo de banana" (o CAGED grava sem o zero inicial)
+CAGED_ANO_INICIAL = 2020            # o Novo CAGED começa em jan/2020 (antes disso o CAGED antigo não é comparável)
+# Salário médio de admissão: como o MTE, ficam de fora o trabalho intermitente e salários
+# abaixo de 0,3 ou acima de 150 salários mínimos (erros de digitação).
+CAGED_SALARIO_MIN_SM, CAGED_SALARIO_MAX_SM = 0.3, 150
+SALARIO_MINIMO = {2020: 1045, 2021: 1100, 2022: 1212, 2023: 1320, 2024: 1412, 2025: 1518, 2026: 1621}
+# IGP-DI (FGV), variação % mensal, série 190 do SGS/Banco Central — usado para deflacionar salários
+IGPDI_SGS = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.190/dados?formato=json&dataInicial=01/01/2019"

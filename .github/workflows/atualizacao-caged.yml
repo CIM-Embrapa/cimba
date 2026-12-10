@@ -1,0 +1,57 @@
+name: atualizacao-caged
+# Novo CAGED (tela Mercado de Trabalho) é MENSAL: o MTE publica os microdados de um mês
+# no fim do mês seguinte (ex.: outubro/2026 saiu em 30/11/2026), no FTP público do PDET.
+#
+# Estratégia:
+#   1) Roda segunda e quinta (cron abaixo — ajuste aqui).
+#   2) Lista o FTP (requisição leve) e baixa só os .7z que ainda não têm recorte em data/caged/
+#      (~50 MB por mês). Se não houver nada novo, para sem refazer o JSON (--so-se-novo).
+#   3) Commita os recortes novos (data/caged/, poucos KB) e o JSON da página (docs/data).
+#   4) "Run workflow" manual com "forcar" refaz o JSON mesmo sem mês novo (ex.: após mudar o pipeline).
+#
+# Formato do cron: minuto hora dia-do-mês mês dia-da-semana (horário UTC).
+on:
+  schedule:
+    - cron: "0 12 * * 1,4"    # segundas e quintas, 09:00 de Brasília
+  workflow_dispatch:
+    inputs:
+      forcar:
+        description: "Refazer o JSON mesmo que o PDET não tenha publicado mês novo"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency:
+  group: atualizacao-dados      # nunca roda junto com outra atualização que faça commit
+  cancel-in-progress: false
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: 7-Zip
+        run: command -v 7z || (sudo apt-get update && sudo apt-get install -y p7zip-full)
+      - run: python -m pytest -q
+      - name: Pipeline
+        run: |
+          if [ "${{ inputs.forcar }}" = "true" ]; then
+            python -m pipeline.run_caged
+          else
+            python -m pipeline.run_caged --so-se-novo
+          fi
+      - name: Commitar só se houve mudança
+        run: |
+          git config user.name "cimba-bot"
+          git config user.email "cimba-bot@users.noreply.github.com"
+          git add data/caged docs/data
+          git diff --cached --quiet && exit 0
+          git commit -m "dados: Novo CAGED $(date -u +%F)"
+          git pull --rebase origin main && git push

@@ -93,3 +93,24 @@ def validar_comex(dados: dict, atualizacao: dict | None = None):
                 erros.append(f"preço médio de exportação implausível em {ano - 1}–{ano}: US$ {preco:.2f}/kg")
     if erros:
         raise ErroValidacao("; ".join(erros))
+
+
+def validar_caged(dados: dict):
+    """Checagens do Novo CAGED antes de publicar (dados = saída de transform.caged.agregar)."""
+    erros = []
+    m = dados["brasil"]["mensal"]
+    pub = [i for i, v in enumerate(m["adm"]) if v is not None]
+    if not pub or sum(m["adm"][i] for i in pub) <= 0:
+        erros.append("nenhuma admissão no período")
+    if any(v is not None and v < 0 for v in m["adm"] + m["desl"]):
+        erros.append("admissões ou desligamentos negativos em algum mês (exclusões maiores que o declarado)")
+    n = sum(m["sal_n"][i] for i in pub)
+    if n > 0:                                      # salário de admissão no campo: da ordem de 1 a 3 salários mínimos
+        medio = sum(m["sal_soma"][i] for i in pub) / n
+        if not 800 <= medio <= 6000:
+            erros.append(f"salário médio de admissão implausível: R$ {medio:.0f}")
+    soma_ufs = sum(sum(v for v in u["mensal"]["adm"] if v) for u in dados["ufs"].values())
+    if soma_ufs > sum(m["adm"][i] for i in pub):
+        erros.append("a soma dos estados passa o total do Brasil")
+    if erros:
+        raise ErroValidacao("; ".join(erros))
