@@ -6,6 +6,9 @@ export const COR_SALARIO = '#001f47';      // azul/900
 export const COR_MAPA_SALARIO = '#4a96d2'; // azul/500
 const COR_POSITIVO = '#00773d';
 const COR_NEGATIVO = '#c0392b';
+// Valor zero (dado existe, mas é 0): faixa cinza rente à linha do zero, para não parecer "sem dado".
+const COR_ZERO = '#8c96a0';
+const ALTURA_ZERO = 5;
 
 const estreito = (g) => g.getWidth() < 480;
 /** No celular os anos viram "20", "21"... (Figma). */
@@ -44,9 +47,9 @@ export function desenharSaldo(id, anos, saldos, parcial = -1) {
     xAxis: { type: 'category', data: anos, axisTick: { show: false }, axisLabel: { ...TEXTO, formatter: rotuloAno(g) },
       axisLine: { lineStyle: { color: '#e6e6e6' } } },
     yAxis: { type: 'value', min: -maior, max: maior, axisLabel: { ...TEXTO, formatter: (v) => nf(v) }, splitLine: GRADE },
-    series: [{ type: 'bar', barMaxWidth: 30,
+    series: [{ type: 'bar', barMaxWidth: 30, barMinHeight: ALTURA_ZERO,
       data: saldos.map((v, i) => ({ value: v,
-        itemStyle: { color: v < 0 ? COR_NEGATIVO : COR_POSITIVO, opacity: i === parcial ? 0.45 : 1 } })) }],
+        itemStyle: { color: v === 0 ? COR_ZERO : v < 0 ? COR_NEGATIVO : COR_POSITIVO, opacity: i === parcial ? 0.45 : 1 } })) }],
   }, true);
 }
 
@@ -62,7 +65,8 @@ export function desenharIdade(id, faixas, valores) {
     xAxis: { type: 'category', data: faixas, axisTick: { show: false }, axisLabel: { ...TEXTO, interval: 0, fontSize: 10.5 },
       axisLine: { lineStyle: { color: '#e6e6e6' } } },
     yAxis: { type: 'value', axisLabel: { ...TEXTO, formatter: (v) => nf(v) }, splitLine: GRADE },
-    series: [{ type: 'bar', data: valores, barMaxWidth: 34, itemStyle: { color: COR_POSITIVO } }],
+    series: [{ type: 'bar', barMaxWidth: 34, barMinHeight: ALTURA_ZERO,
+      data: valores.map((v) => ({ value: v, itemStyle: { color: v === 0 ? COR_ZERO : COR_POSITIVO } })) }],
   }, true);
 }
 
@@ -70,7 +74,7 @@ export function desenharIdade(id, faixas, valores) {
 export function barrasHTML(nomes, valores) {
   const max = Math.max(...valores, 1);
   return nomes.map((n, i) => `<span class="nome">${escapar(n)}</span>
-    <span class="trilho"><i class="barra verde lider" style="width:${Math.max((valores[i] / max) * 100, 0.8)}%"></i><b>${nf(valores[i])}</b></span>`).join('');
+    <span class="trilho"><i class="barra verde lider${valores[i] ? '' : ' zero'}" style="width:${(valores[i] / max) * 100}%"></i><b>${nf(valores[i])}</b></span>`).join('');
 }
 
 /** Card "Perfil dos admitidos": sexo e raça-cor × sexo. p = sexo_raca[ano] (ou somado). */

@@ -318,6 +318,7 @@ a{color:inherit}
 .barras-h .trilho{display:flex;align-items:center;gap:8px;min-width:0}
 .barras-h .barra{display:block;height:18px;border-radius:2px;max-width:calc(100% - 64px)}
 .barras-h .barra.verde{background:#a8d5bf}.barras-h .barra.verde.lider{background:var(--verde-700)}
+.barras-h .barra.zero,.barras-h .barra.verde.zero{width:5px!important;background:#8c96a0}
 .barras-h .barra.azul{background:var(--azul-300)}.barras-h .barra.azul.lider{background:var(--azul-700)}
 .barras-h b{font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap}
 .barras-h em{font-size:12px;font-style:normal;color:var(--n400)}
