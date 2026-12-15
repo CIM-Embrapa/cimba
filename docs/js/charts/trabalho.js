@@ -61,7 +61,9 @@ export function desenharIdade(id, faixas, valores) {
   g.setOption({
     animation: false,
     grid: { left: 44, right: 8, top: 14, bottom: 26 },
-    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: (v) => `${nf(v)} pessoas` },
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' },
+      formatter: (p) => { const v = p[0].value; const total = valores.reduce((s, x) => s + x, 0);
+        return `${escapar(p[0].name)}<br><b>${nf(v)}</b> pessoas · ${nf(total ? (v / total) * 100 : 0, 1)}% do total`; } },
     xAxis: { type: 'category', data: faixas, axisTick: { show: false }, axisLabel: { ...TEXTO, interval: 0, fontSize: 10.5 },
       axisLine: { lineStyle: { color: '#e6e6e6' } } },
     yAxis: { type: 'value', axisLabel: { ...TEXTO, formatter: (v) => nf(v) }, splitLine: GRADE },

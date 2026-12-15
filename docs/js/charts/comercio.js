@@ -33,7 +33,7 @@ export function desenharPaisesVias(id, linhas, vias, un) {
         const l = ordem[p[0].dataIndex];
         const partes = vias.map((v, k) => [v, l.partes[k]]).filter(([, x]) => x > 0)
           .map(([v, x]) => `<span style="color:${COR_VIA[v]}">●</span> ${v}: ${rotulo(x / un.div, un.dec)}`).join('<br>');
-        return `<b>${escapar(l.pais)}</b> · ${rotulo(totais[p[0].dataIndex], un.dec)} ${un.rotulo}<br>${partes}`;
+        return `<b>${escapar(l.pais)}</b> · ${rotulo(totais[p[0].dataIndex], un.dec)} ${un.curto || un.rotulo}<br>${partes}`;
       } },
     xAxis: { type: 'value', show: false },
     yAxis: { type: 'category', data: ordem.map((l) => l.pais), axisTick: { show: false }, axisLine: { show: false },
@@ -58,7 +58,7 @@ export function desenharVolumeProdutos(id, itens, un) {
     animation: false,
     grid: { left: 40, right: 12, top: 28, bottom: 40 },
     tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' },
-      valueFormatter: (v) => `${nf(v, un.dec)} ${un.rotulo}` },
+      valueFormatter: (v) => `${nf(v, un.dec)} ${un.curto || un.rotulo}` },
     xAxis: { type: 'category', data: itens.map((i) => i.nome), axisTick: { show: false },
       // quebra nomes longos em duas linhas (celular): "Banana-/da-terra", "Purê/de banana"
       axisLabel: { ...TEXTO, interval: 0, lineHeight: 13,
@@ -83,7 +83,7 @@ export function desenharMensal(id, series, un) {
     color: series.map((_, k) => COR_ANOS[k % COR_ANOS.length]),
     legend: { top: 0, left: 0, icon: 'circle', itemWidth: 8, itemHeight: 8, textStyle: { ...TEXTO, color: GRAFITE, fontSize: 12 } },
     grid: { left: 44, right: 18, top: 40, bottom: 26 },
-    tooltip: { trigger: 'axis', valueFormatter: (v) => (v == null ? '—' : `${nf(v, un.dec)} ${un.rotulo}`) },
+    tooltip: { trigger: 'axis', valueFormatter: (v) => (v == null ? '—' : `${nf(v, un.dec)} ${un.curto || un.rotulo}`) },
     xAxis: { type: 'category', data: MESES, boundaryGap: false, axisTick: { show: false }, axisLabel: TEXTO,
       axisLine: { lineStyle: { color: '#e6e6e6' } } },
     yAxis: { type: 'value', scale: true, axisLabel: { ...TEXTO, formatter: (v) => nf(v, un.dec) }, splitLine: GRADE },

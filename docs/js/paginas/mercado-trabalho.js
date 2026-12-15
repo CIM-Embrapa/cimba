@@ -6,9 +6,9 @@ import { montarRodape } from '../componentes/rodape.js';
 import { montarCabecalho, textoSelo } from '../componentes/cabecalho-pagina.js';
 import { cartao, caixaGrafico } from '../componentes/cartao.js';
 import { getJSON } from '../api.js';
-import { UF } from '../config-site.js';
+import { UF_ALFABETICA, fonteCIMBA } from '../config-site.js';
 import { nf, pct, escapar } from '../formatadores.js';
-import { carregarMalha, desenharMapaUF, legendaMapaHTML } from '../charts/mapa-uf.js';
+import { carregarMalha, desenharMapaUF, legendaMapaHTML, quintis } from '../charts/mapa-uf.js';
 import { desenharSalario, desenharSaldo, desenharIdade, barrasHTML, perfilHTML, COR_MAPA_SALARIO } from '../charts/trabalho.js';
 
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -16,8 +16,9 @@ const TODO = 'todo';
 const MIN_ADMISSOES_MAPA = 10;      // estados com menos admissões com salário válido ficam sem cor
 
 const raiz = document.getElementById('conteudo');
-const estado = { periodo: null, uf: '', real: true };
+const estado = { periodo: null, uf: '', mun: '', real: true };
 let dados = null;
+let dadosMun = null;      // blocos dos municípios (caged-municipios.json), baixados só quando alguém escolhe um município
 
 montarNavbar('mercado-trabalho');
 montarRodape();
@@ -28,8 +29,9 @@ const mesesNoAno = (ano) => (ano === meta().ultimo_ano ? meta().ultimo_mes : 12)
 const parcial = (ano) => mesesNoAno(ano) < 12;
 const rotuloAno = (ano) => (parcial(ano) ? `${ano} (jan–${MESES[mesesNoAno(ano) - 1]})` : String(ano));
 const mesAno = (aaaamm) => `${MESES[(aaaamm % 100) - 1]}/${Math.floor(aaaamm / 100)}`;
-const bloco = (uf = estado.uf) => (uf ? dados.ufs[uf] : dados.brasil);
-const nomeLocal = () => (estado.uf ? dados.ufs[estado.uf].nome : 'Brasil');
+const infoMun = () => dados.meta.municipios.find((m) => m.c === estado.mun);
+const bloco = (uf = estado.uf) => (estado.mun && dadosMun?.[estado.mun] ? dadosMun[estado.mun] : uf ? dados.ufs[uf] : dados.brasil);
+const nomeLocal = () => (estado.mun ? `${infoMun()?.n ?? 'Município'} · ${estado.uf}` : estado.uf ? dados.ufs[estado.uf].nome : 'Brasil');
 
 /** Soma um campo mensal no ano (de janeiro até ateMes) ou no período todo (ano = TODO). */
 function soma(b, campo, ano, ateMes = 12) {
@@ -81,18 +83,42 @@ async function iniciar() {
         opcoes: [...anos.map((a) => ({ valor: a, rotulo: rotuloAno(a) })),
           { valor: TODO, rotulo: `Todo o período (${meta().primeiro_ano}–${MESES[meta().ultimo_mes - 1]}/${meta().ultimo_ano})` }] },
       { id: 'f-uf', rotulo: 'Estado', opcoes: [{ valor: '', rotulo: 'Todos os estados' },
-        ...Object.entries(UF).filter(([s]) => dados.ufs[s]).map(([s, [, n]]) => ({ valor: s, rotulo: n }))] },
+        ...UF_ALFABETICA.filter(([s]) => dados.ufs[s]).map(([s, n]) => ({ valor: s, rotulo: n }))] },
+      { id: 'f-mun', rotulo: 'Município', opcoes: [{ valor: '', rotulo: 'Todos os municípios' }], desabilitado: true,
+        dica: 'Escolha um estado para filtrar por município' },
     ],
   });
   const fp = document.getElementById('f-periodo');
   fp.value = String(estado.periodo);
   fp.onchange = (e) => { estado.periodo = e.target.value === TODO ? TODO : Number(e.target.value); desenhar(); };
-  document.getElementById('f-uf').onchange = (e) => { estado.uf = e.target.value; desenhar(); };
+  document.getElementById('f-uf').onchange = (e) => { escolherUF(e.target.value); };
+  document.getElementById('f-mun').onchange = (e) => { escolherMunicipio(e.target.value); };
   montarEsqueleto();
   desenhar();
 }
 
-const FONTE = 'Fonte: Novo CAGED (MTE/PDET), microdados · CNAE 0133-4/02 (cultivo de banana).';
+const FONTE = fonteCIMBA('Novo CAGED (MTE/PDET), CNAE 0133-4/02 (cultivo de banana)');
+
+/** Troca o estado do filtro: zera o município e refaz a lista de municípios daquele estado (em ordem alfabética). */
+function escolherUF(sigla) {
+  estado.uf = sigla; estado.mun = '';
+  document.getElementById('f-uf').value = sigla;
+  const sel = document.getElementById('f-mun');
+  const lista = dados.meta.municipios.filter((m) => m.u === sigla).sort((a, b) => a.n.localeCompare(b.n, 'pt-BR'));
+  sel.innerHTML = `<option value="">Todos os municípios</option>${lista.map((m) => `<option value="${m.c}">${escapar(m.n)}</option>`).join('')}`;
+  sel.disabled = !sigla || !lista.length;
+  sel.title = sel.disabled ? 'Escolha um estado para filtrar por município' : '';
+  desenhar();
+}
+
+async function escolherMunicipio(cod) {
+  estado.mun = cod;
+  if (cod && !dadosMun) {
+    try { dadosMun = (await getJSON('mercado-trabalho/caged-municipios.json')).municipios; }
+    catch (e) { estado.mun = ''; document.getElementById('f-mun').value = ''; raiz.insertAdjacentHTML('afterbegin', `<p class="erro">Não foi possível carregar os dados dos municípios. ${escapar(e.message)}</p>`); return; }
+  }
+  desenhar();
+}
 
 function montarEsqueleto() {
   const notaParcial = parcial(meta().ultimo_ano)
@@ -125,7 +151,7 @@ function montarEsqueleto() {
     <div class="grade-2">
       ${cartao({ titulo: 'Perfil dos admitidos', subtitulo: ' ', id: 'c-perfil', corpo: '<div class="perfil" id="perfil"></div>', fonte: FONTE })}
       ${cartao({ titulo: 'Admitidos por grau de escolaridade', subtitulo: ' ', id: 'c-escol',
-    corpo: '<div class="barras-h barras-cheias" id="b-escol"></div>', fonte: `${FONTE} “Superior completo” inclui mestrado, doutorado e pós-graduação.` })}
+    corpo: '<div class="barras-h barras-cheias" id="b-escol"></div>', fonte: `${FONTE} “Pós-graduação” reúne mestrado, doutorado e pós-graduação; “Superior completo” é só a graduação.` })}
     </div>`;
 
   document.querySelectorAll('#abas-deflator button').forEach((b) => {
@@ -196,12 +222,6 @@ function desenharSalarios() {
   desenharSalario('g-salario', rotulosAnos(), dados.anos.map((a) => salario(b, a, estado.real, mesesNoAno(a))));
 }
 
-function classes(valores) {
-  const lista = Object.values(valores).sort((x, y) => x - y);
-  const corte = [0.2, 0.4, 0.6, 0.8].map((q) => lista[Math.floor(q * (lista.length - 1))]);
-  return Object.fromEntries(Object.entries(valores).map(([s, v]) => [s, corte.filter((c) => v > c).length]));
-}
-
 function desenharMapa() {
   const ano = estado.periodo;
   sub('c-mapa', `Reais por mês · ${textoValores()} · ${textoPeriodo()}`);
@@ -211,14 +231,13 @@ function desenharMapa() {
       valores[s] = salario(b, ano, estado.real, ano === TODO ? 12 : mesesNoAno(ano));
     }
   });
-  document.getElementById('leg-mapa').innerHTML = legendaMapaHTML(COR_MAPA_SALARIO);
-  desenharMapaUF('g-mapa', { valores, classes: classes(valores) }, {
+  const { classes, quebras } = quintis(valores);
+  document.getElementById('leg-mapa').innerHTML = legendaMapaHTML(COR_MAPA_SALARIO, quebras, { decimais: 0, unidade: 'R$/mês' });
+  desenharMapaUF('g-mapa', { valores, classes }, {
     unidade: 'R$/mês', decimais: 0, cor: COR_MAPA_SALARIO, selecionado: estado.uf,
     aoClicar: (sigla) => {
       if (!sigla || !dados.ufs[sigla]) return;
-      estado.uf = estado.uf === sigla ? '' : sigla;
-      document.getElementById('f-uf').value = estado.uf;
-      desenhar();
+      escolherUF(estado.uf === sigla ? '' : sigla);
     },
   });
 }

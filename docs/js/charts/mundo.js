@@ -34,11 +34,11 @@ export function desenharLinhas(id, anos, series, { decimais = 1, unidade = '' } 
   ajustarLegenda(g, validas.map((s) => s.nome));
 }
 
-/** Barras verticais de produtividade por país; o Brasil em amarelo (destaque). */
+/** Barras verticais de rendimento (t/ha) por país; o Brasil em amarelo (destaque). */
 export function desenharProdutividadePaises(id, itens) {
   const g = iniciar(id);
   if (!g) return;
-  if (!itens || !itens.length) return aviso(id, 'Sem dados de produtividade por país.');
+  if (!itens || !itens.length) return aviso(id, 'Sem dados de rendimento por país.');
   // Celular (Figma "Mobile · Mundo"): barras horizontais, um país por linha, com o nome à esquerda.
   const el = document.getElementById(id);
   const deitado = matchMedia('(max-width: 640px)').matches;

@@ -1,4 +1,4 @@
-import { MENU, CIMBA, POLOS, SUBNAV_MERCADO_EXTERNO } from '../config-site.js';
+import { MENU, NOME_COMPLETO, POLOS, SUBNAV_MERCADO_EXTERNO } from '../config-site.js';
 
 // Subitens mostrados só no menu mobile ("Mobile · Menu aberto" no Figma).
 const SUBITENS = {
@@ -35,10 +35,10 @@ export function montarNavbar(ativo, destino = 'navbar') {
   };
   el.innerHTML = `
     <div class="container">
-      <a class="marca" href="index.html" aria-label="${CIMBA} — página inicial">
+      <a class="marca" href="index.html" aria-label="${NOME_COMPLETO} — página inicial">
         <img src="img/logo-embrapa.png" alt="Embrapa">
         <span class="divisor"></span>
-        <strong>${CIMBA}</strong>
+        <strong>${NOME_COMPLETO}</strong>
       </a>
       <button class="menu-botao" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="Abrir menu">
         <span></span><span></span><span></span></button>

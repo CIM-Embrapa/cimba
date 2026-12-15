@@ -4,11 +4,11 @@ export const NOME_COMPLETO = 'Centro de Inteligência e Mercado da Banana';
 
 export const MENU = [
   { id: 'inicio', rotulo: 'Início', href: 'index.html' },
-  { id: 'mapa', rotulo: 'Mapa', href: 'em-construcao.html?secao=Mapa' },
   { id: 'mercado-interno', rotulo: 'Mercado Interno', href: 'mercado-interno.html' },
   { id: 'mercado-externo', rotulo: 'Mercado Externo', href: 'exportacoes.html' },
   { id: 'mercado-trabalho', rotulo: 'Mercado de Trabalho', href: 'mercado-trabalho.html' },
   { id: 'cotacao', rotulo: 'Cotação', href: 'em-construcao.html?secao=Cota%C3%A7%C3%A3o' },
+  { id: 'mapa', rotulo: 'Mapa da Banana', href: 'em-construcao.html?secao=Mapa%20da%20Banana' },
   { id: 'sobre', rotulo: 'Sobre', href: 'sobre.html' },
   { id: 'explorar', rotulo: 'Explorar', href: 'explorar.html' },
 ];
@@ -37,6 +37,8 @@ export const POLOS = [
   { slug: 'vicencia', nome: 'Vicência', estado: 'Pernambuco', cor: '#3c3c8c' },
 ];
 export const COR_POLO = Object.fromEntries(POLOS.map((p) => [p.slug, p.cor]));
+// Primeiro ano exibido no Mercado Interno (a quantidade produzida da PAM só é comparável desde 2001).
+export const ANO_INICIO = 2001;
 export const COR_FORA_DOS_POLOS = '#8e8e8d';
 
 // Cores dos gráficos (grafico/1..5 do Figma)
@@ -48,10 +50,14 @@ export const SEM_DADO_MAPA = '#f2f2f2';
 export const METRICAS = {
   area_destinada: { rotulo: 'Área plantada', unidade: 'ha', decimais: 0, cor: COR.verde, longo: 'hectares' },
   area_colhida: { rotulo: 'Área colhida', unidade: 'ha', decimais: 0, cor: COR.verdeClaro, longo: 'hectares' },
-  produtividade: { rotulo: 'Produtividade', unidade: 't/ha', decimais: 1, cor: COR.banana, longo: 't/ha' },
-  quantidade_mil_t: { rotulo: 'Volume produzido', unidade: 'mil t', decimais: 0, cor: COR.azul, longo: 'mil toneladas' },
+  produtividade: { rotulo: 'Rendimento', unidade: 't/ha', decimais: 1, cor: COR.banana, longo: 'toneladas por hectare' },
+  quantidade_mil_t: { rotulo: 'Quantidade produzida', unidade: 'k t', decimais: 0, cor: COR.azul, longo: 'mil toneladas' },
   vbp_milhoes: { rotulo: 'VBP', unidade: 'R$ milhões', decimais: 0, cor: COR.azulMedio, longo: 'R$ milhões' },
 };
+
+// Texto padrão das fontes: "Fonte: <origem>. Dados reprocessados pelo CIMBA."
+export const REPROCESSADO = 'Dados reprocessados pelo CIMBA.';
+export const fonteCIMBA = (origem) => `Fonte: ${origem}. ${REPROCESSADO}`;
 
 export const UF = {
   RO: ['11', 'Rondônia'], AC: ['12', 'Acre'], AM: ['13', 'Amazonas'], RR: ['14', 'Roraima'], PA: ['15', 'Pará'],
@@ -63,3 +69,7 @@ export const UF = {
   GO: ['52', 'Goiás'], DF: ['53', 'Distrito Federal'],
 };
 export const SIGLA_POR_CODIGO = Object.fromEntries(Object.entries(UF).map(([s, [c]]) => [c, s]));
+
+/** [sigla, nome] dos estados em ordem alfabética (pelo nome). Use nas listas de filtro. */
+export const UF_ALFABETICA = Object.entries(UF).map(([s, [, n]]) => [s, n])
+  .sort((a, b) => a[1].localeCompare(b[1], 'pt-BR'));

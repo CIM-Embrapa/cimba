@@ -72,6 +72,25 @@ export function iniciar(id) {
   return g;
 }
 
+/**
+ * Séries históricas não podem ter buracos: devolve só o trecho contínuo (sem valores ausentes) mais longo;
+ * em caso de empate, o mais recente. O eixo do gráfico passa a cobrir apenas esse trecho (escala ajustada).
+ * Devolve { anos, valores, inicio } (inicio = posição do trecho na lista original).
+ */
+export function trechoContinuo(anos, valores) {
+  let melhor = { ini: 0, fim: -1 }; let ini = null;
+  for (let i = 0; i <= valores.length; i += 1) {
+    const ok = i < valores.length && valores[i] != null;
+    if (ok && ini == null) ini = i;
+    if (!ok && ini != null) {
+      if (i - ini >= melhor.fim - melhor.ini + 1) melhor = { ini, fim: i - 1 };
+      ini = null;
+    }
+  }
+  if (melhor.fim < melhor.ini) return { anos: [], valores: [], inicio: 0 };
+  return { anos: anos.slice(melhor.ini, melhor.fim + 1), valores: valores.slice(melhor.ini, melhor.fim + 1), inicio: melhor.ini };
+}
+
 /** Pontinho no último valor de uma série de linha. */
 export function pontaFinal(cor, xUltimo, yUltimo) {
   return { symbol: 'circle', symbolSize: 8, itemStyle: { color: cor }, label: { show: false },

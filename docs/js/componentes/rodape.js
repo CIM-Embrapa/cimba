@@ -1,4 +1,15 @@
 import { NOME_COMPLETO } from '../config-site.js';
+import { escapar } from '../formatadores.js';
+
+const MESES_ABNT = ['jan.', 'fev.', 'mar.', 'abr.', 'maio', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.'];
+
+/** Referência no padrão ABNT (NBR 6023, documento online). O endereço é o do site e a data de acesso é a de hoje. */
+function citacao() {
+  const hoje = new Date();
+  const acesso = `${hoje.getDate()} ${MESES_ABNT[hoje.getMonth()]} ${hoje.getFullYear()}`;
+  const link = location.href.split(/[?#]/)[0].replace(/[^/]*$/, '');
+  return `MORAIS, G. A. S. <strong>CIMBA</strong>: Centro de Inteligência e Mercado da Banana. Cruz das Almas: Embrapa Mandioca e Fruticultura, ${hoje.getFullYear()}. Disponível em: &lt;${escapar(link)}&gt;. Acesso em: ${acesso}.`;
+}
 
 /** Rodapé. Os textos de endereço/contato são provisórios (iguais ao protótipo). */
 export function montarRodape(destino = 'rodape') {
@@ -20,12 +31,15 @@ export function montarRodape(destino = 'rodape') {
           <p>Telefone: (75) 3312-8048</p>
         </div>
         <div>
-          <h3>Informações para contato</h3>
+          <h3>Autoria e responsabilidade</h3>
           <p>Gabriel Alves de Sampaio Morais</p>
           <p>gabriel.morais@embrapa.br</p>
           <p>Responsável pelo ${NOME_COMPLETO}.</p>
         </div>
-        <div></div>
+        <div>
+          <h3>Como citar</h3>
+          <p class="citacao">${citacao()}</p>
+        </div>
       </div>
       <div class="base">CIMBA · Dados atualizados conforme o calendário de cada fonte</div>
     </div>`;

@@ -16,10 +16,21 @@
 import { montarNavbar } from './js/componentes/navbar.js';
 import { montarRodape } from './js/componentes/rodape.js';
 import { escapar } from './js/formatadores.js';
+// Texto explicativo de cada tela que ainda não foi publicada.
+const EXPLICACOES = {
+  'Notícias': 'Aqui você encontrará notícias, manchetes e conteúdos recomendados sobre a bananicultura em um só lugar.',
+  'Mapa da Banana': 'Aqui você visualizará onde estão as regiões, os biomas, os polos e os principais municípios que produzem banana no Brasil.',
+  'Cotação': 'Aqui você acompanhará os preços ao produtor, deflacionados, e os custos de produção da banana.',
+};
 const secao = new URLSearchParams(location.search).get('secao') || 'Esta seção';
-montarNavbar('');
+const ativo = { 'Mapa da Banana': 'mapa', 'Cotação': 'cotacao' }[secao] || '';
+montarNavbar(ativo);
+document.title = `${secao} · Em breve · CIMBA`;
 document.getElementById('conteudo').innerHTML =
-  `<h2>${escapar(secao)} · em construção</h2><p>Esta tela será publicada nas próximas etapas.</p><p><a class="link-forte" href="index.html">← Voltar ao início</a></p>`;
+  `<span class="em-breve"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 1.5"/></svg>Em breve</span>
+  <h2>${escapar(secao)} · em construção</h2>
+  <p class="em-breve-texto">Esta tela será publicada nas próximas etapas.${EXPLICACOES[secao] ? ` ${escapar(EXPLICACOES[secao])}` : ''}</p>
+  <p><a class="link-forte" href="index.html">← Voltar ao início</a></p>`;
 montarRodape();
 </script>
 </body>

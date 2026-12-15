@@ -4,8 +4,8 @@ import { nf } from '../formatadores.js';
 
 const SERIES = [
   ['area_destinada', 'Área plantada', COR.verde],
-  ['produtividade', 'Produtividade', COR.banana],
-  ['quantidade', 'Volume produzido', COR.azul],
+  ['produtividade', 'Rendimento', COR.banana],
+  ['quantidade', 'Quantidade produzida', COR.azul],
   ['vbp', 'VBP', COR.azulMedio],
 ];
 
@@ -14,7 +14,8 @@ export function desenharIndice(id, ind) {
   const g = iniciar(id);
   if (!g) return;
   if (!ind || !ind.anos) return aviso(id, 'Sem base válida para o índice neste recorte.');
-  const series = SERIES.filter(([k]) => ind[k]).map(([k, nome, cor]) => {
+  const series = SERIES.filter(([k]) => ind[k]).map(([k, nomeBase, cor]) => {
+    const nome = k === 'vbp' && ind.vbp_deflacionado ? 'VBP (real)' : nomeBase;
     const dados = ind[k];
     let u = dados.length - 1;
     while (u > 0 && dados[u] == null) u -= 1;

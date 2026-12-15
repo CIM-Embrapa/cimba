@@ -8,7 +8,7 @@ montarCabecalho({ atual: 'Sobre', titulo: 'Sobre o CIMBA',
 
 const ETAPAS = [
   ['Coleta', 'Os dados são obtidos de fontes oficiais, como o IBGE (Pesquisa Agrícola Municipal), por meio de APIs públicas.'],
-  ['Tratamento', 'Os dados são limpos e organizados em Python (Pandas), com cálculo de produtividade, variações e índices.'],
+  ['Tratamento', 'Os dados são limpos e organizados em Python (Pandas), com cálculo de rendimento, variações e índices.'],
   ['Visualização', 'Os resultados são gravados em arquivos JSON e desenhados em gráficos e mapas neste site.'],
 ];
 document.getElementById('conteudo').innerHTML = `
@@ -28,9 +28,32 @@ document.getElementById('conteudo').innerHTML = `
     <div class="tabela-rolagem"><table class="tabela simples">
       <thead><tr><th>Fonte</th><th>Uso</th><th>Eixo</th></tr></thead>
       <tbody>
-        <tr><td>IBGE · SIDRA, tabela 1613</td><td>Área, quantidade produzida e valor da produção</td><td>Mercado Interno</td></tr>
+        <tr><td>Produção Agrícola Municipal (PAM) · IBGE, SIDRA tabela 1613</td><td>Área destinada à colheita, área colhida, quantidade produzida, rendimento e valor da produção (banana, cacho)</td><td>Mercado Interno</td></tr>
         <tr><td>Planilha de polos (Embrapa)</td><td>Municípios de cada polo</td><td>Mercado Interno</td></tr>
+        <tr><td>Comex Stat · MDIC/SECEX</td><td>Exportações e importações brasileiras de banana (valor FOB e volume, por país e via de transporte)</td><td>Mercado Externo</td></tr>
+        <tr><td>FAOSTAT · FAO/ONU</td><td>Produção (QCL) e comércio (TCL) mundiais de banana</td><td>Mercado Externo</td></tr>
+        <tr><td>Novo CAGED · MTE/PDET (microdados)</td><td>Admissões, desligamentos, salários e perfil dos trabalhadores, CNAE 0133-4/02 (cultivo de banana)</td><td>Mercado de Trabalho</td></tr>
+        <tr><td>IGP-DI · FGV (série 190 do SGS/Banco Central)</td><td>Deflator dos salários de admissão</td><td>Mercado de Trabalho</td></tr>
       </tbody></table></div>
+    <p><b>Dados reprocessados pelo CIMBA.</b> Os números publicados aqui partem dessas fontes oficiais, mas passam por limpeza, agregação (por polo, estado e Brasil) e cálculo de variações, rendimento e índices. Por isso podem diferir, em recortes e arredondamentos, dos valores originais.</p>
     <p>Mais fontes serão incluídas nas próximas etapas.</p>
+  </section>
+  <section class="cartao texto-cartao">
+    <h2>Unidades de medida e nomenclatura</h2>
+    <p>Nos espaços apertados (eixos, tabelas) usamos <b>k</b> para mil e <b>mi</b> para milhões; quando há espaço, os textos trazem a unidade por extenso. A nomenclatura das variáveis segue a do IBGE.</p>
+    <div class="tabela-rolagem"><table class="tabela simples">
+      <thead><tr><th>Termo</th><th>Unidade</th><th>Significado</th></tr></thead>
+      <tbody>
+        <tr><td>Área plantada / Área destinada à colheita</td><td>ha (hectares)</td><td>Área destinada à colheita no ano</td></tr>
+        <tr><td>Área colhida</td><td>ha (hectares)</td><td>Área efetivamente colhida no ano</td></tr>
+        <tr><td>Quantidade produzida</td><td>mil t (mil toneladas) ou k t</td><td>Produção total de banana (cacho) no ano</td></tr>
+        <tr><td>Rendimento</td><td>t/ha (toneladas por hectare)</td><td>Quantidade produzida ÷ área colhida</td></tr>
+        <tr><td>VBP · Valor Bruto da Produção</td><td>R$ milhões (R$ mi), valores nominais</td><td>Valor da produção, a preços correntes de cada ano</td></tr>
+        <tr><td>Valor exportado / importado</td><td>US$ milhões (US$ mi) ou US$ mil</td><td>Valor FOB, em dólares correntes</td></tr>
+        <tr><td>Volume exportado / importado</td><td>t (toneladas) ou mil t</td><td>Peso líquido, convertido de quilogramas</td></tr>
+        <tr><td>Preço médio</td><td>US$ por tonelada (US$/t)</td><td>Valor FOB ÷ volume</td></tr>
+        <tr><td>Salário médio de admissão</td><td>R$ por mês</td><td>Média dos salários de admissão (sem trabalho intermitente), em valores nominais ou deflacionados pelo IGP-DI</td></tr>
+        <tr><td>Variação <i>vs.</i> ano</td><td>% (ou pontos percentuais, p.p.)</td><td>Comparação com o ano indicado; p.p. = variação da participação no total</td></tr>
+      </tbody></table></div>
   </section>`;
 montarRodape();

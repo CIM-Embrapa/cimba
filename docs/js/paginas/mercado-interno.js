@@ -5,14 +5,16 @@ import { montarSubnav } from '../componentes/subnav.js';
 import { montarKpis } from '../componentes/kpis.js';
 import { cartao, caixaGrafico } from '../componentes/cartao.js';
 import { tabelaResumo } from '../componentes/tabela-resumo.js';
+import { avancouRecuouHTML, desenharAvancouRecuou } from '../componentes/avancou-recuou.js';
+import { TODO, valorEntidade, valorMunicipio, kpisDoRecorte, textoRecorte, avancouRecuou, opcoesPeriodo, lerPeriodo } from '../componentes/mi-dados.js';
 import { getJSON } from '../api.js';
-import { METRICAS, UF } from '../config-site.js';
-import { ultimos, escapar, nf } from '../formatadores.js';
-import { desenharComparativo, comparativoBarrasHTML } from '../charts/comparativo-log.js';
+import { METRICAS, UF_ALFABETICA, fonteCIMBA } from '../config-site.js';
+import { escapar } from '../formatadores.js';
+import { desenharComparativo, comparativoBarrasHTML } from '../charts/comparativo.js';
 import { redimensionar, mostrarAbaAtiva } from '../charts/base.js';
 import { desenharIndice } from '../charts/indice-linhas.js';
 import { desenharSerie } from '../charts/serie-area.js';
-import { carregarMalha, desenharMapaUF, legendaMapaHTML } from '../charts/mapa-uf.js';
+import { carregarMalha, desenharMapaUF, legendaMapaHTML, quintis } from '../charts/mapa-uf.js';
 import { desenharBolhas, RANKING_CURTO } from '../charts/mapa-bolhas.js';
 import { desenharLinhasPolos } from '../charts/linhas-polos.js';
 
@@ -25,10 +27,17 @@ montarNavbar('mercado-interno');
 montarSubnav(slugPolo || 'brasil');
 montarRodape();
 
-const estado = { periodo: 15, uf: '', metrica: 'quantidade_mil_t' };
-let manifest = null; let brasil = null; let ufs = null; let polosSerie = null; let top = null; let malhaOk = false;
+// ano = número (um ano) ou TODO ("Todo o período"); metrica = série histórica e mapa; metricaMun = principais municípios
+const estado = { ano: null, uf: '', metrica: 'quantidade_mil_t', metricaMun: 'quantidade_mil_t' };
+let manifest = null; let brasil = null; let ufs = null; let polosSerie = null; let municipios = null; let malhaOk = false;
 
-const PERIODOS = [[10, 'Últimos 10 anos'], [15, 'Últimos 15 anos'], [20, 'Últimos 20 anos'], [0, 'Todo o período']];
+const N_MUNICIPIOS = 15;
+const KPIS = [
+  { chave: 'area_destinada', rotulo: 'Área plantada', unidade: 'hectares', decimais: 0 },
+  { chave: 'produtividade', rotulo: 'Rendimento', unidade: 't/ha', decimais: 1 },
+  { chave: 'quantidade_mil_t', rotulo: 'Quantidade produzida', unidade: 'mil toneladas', decimais: 0 },
+  { chave: 'vbp_milhoes', rotulo: 'VBP', unidade: 'R$ milhões', decimais: 0 },
+];
 
 async function iniciar() {
   if (slugPolo) return (await import('./polo.js')).iniciarPolo(slugPolo);
@@ -38,9 +47,10 @@ async function iniciar() {
     raiz.innerHTML = `<p class="erro">Não foi possível carregar os dados. ${escapar(e.message)}</p>`;
     return;
   }
-  [ufs, polosSerie, top] = await Promise.all([
-    opcional('mercado-interno/uf.json'), opcional('mercado-interno/polos-serie.json'), opcional('mercado-interno/top-municipios.json')]);
+  [ufs, polosSerie, municipios] = await Promise.all([
+    opcional('mercado-interno/uf.json'), opcional('mercado-interno/polos-serie.json'), opcional('mercado-interno/municipios.json')]);
   malhaOk = await carregarMalha();
+  estado.ano = brasil.meta.ultimo_ano;
 
   montarCabecalho({
     caminho: [{ rotulo: 'Mercado Interno', href: 'mercado-interno.html' }], atual: 'Brasil',
@@ -48,51 +58,52 @@ async function iniciar() {
     subtitulo: 'Série histórica da produção de banana no Brasil.',
     selo: textoSelo(manifest),
     filtros: [
-      { id: 'f-periodo', rotulo: 'Período', opcoes: PERIODOS.map(([v, r]) => ({ valor: v, rotulo: r })) },
-      { id: 'f-uf', rotulo: 'Estado', opcoes: [{ valor: '', rotulo: 'Brasil' }, ...Object.entries(UF)
-        .filter(([s]) => !ufs || ufs.ufs[s]).map(([s, [, n]]) => ({ valor: s, rotulo: n }))], desabilitado: !ufs },
+      { id: 'f-periodo', rotulo: 'Período', opcoes: opcoesPeriodo(brasil.meta.ultimo_ano) },
+      { id: 'f-uf', rotulo: 'Estado', opcoes: [{ valor: '', rotulo: 'Brasil' }, ...UF_ALFABETICA
+        .filter(([s]) => !ufs || ufs.ufs[s]).map(([s, n]) => ({ valor: s, rotulo: n }))], desabilitado: !ufs },
       { id: 'f-mun', rotulo: 'Município', opcoes: [{ valor: '', rotulo: 'Todos' }], desabilitado: true, dica: 'Disponível na próxima etapa' },
     ],
   });
-  document.getElementById('f-periodo').value = String(estado.periodo);
-  document.getElementById('f-periodo').onchange = (e) => { estado.periodo = Number(e.target.value); atualizar(); };
+  document.getElementById('f-periodo').value = String(estado.ano);
+  document.getElementById('f-periodo').onchange = (e) => { estado.ano = lerPeriodo(e.target.value); atualizar(); };
   document.getElementById('f-uf').onchange = (e) => { estado.uf = e.target.value; atualizar(); };
 
   montarEsqueleto();
   atualizar();
 }
 
-const fonteTexto = () => `Fonte: ${brasil.meta.fonte}${manifest.demo ? ' · dados de demonstração (fictícios)' : ''}.`;
+const fonteTexto = () => `${fonteCIMBA('Produção Agrícola Municipal (PAM)/IBGE')}${manifest.demo ? ' Dados de demonstração (fictícios).' : ''}`;
+
+function abasMetrica(id, atual, rotulo) {
+  return `<div class="abas" id="${id}" role="group" aria-label="${rotulo}">
+    ${Object.entries(METRICAS).map(([k, m]) => `<button type="button" data-m="${k}" style="--cor:${m.cor}" aria-pressed="${k === atual}">${m.rotulo}</button>`).join('')}
+  </div>`;
+}
 
 function montarEsqueleto() {
   const fonte = fonteTexto();
   raiz.innerHTML = `
     <div id="kpis"></div>
     <div class="duas-colunas comparativos">
-      ${cartao({ titulo: 'Comparativo das variáveis', subtitulo: '',
-    corpo: `${caixaGrafico('g-comparativo')}<div class="comparativo-barras so-mobile" id="comp-barras"></div>`,
-    fonte: `${fonte} Escala logarítmica.`, id: 'c-comp' })}
-      ${cartao({ titulo: 'Evolução relativa (índice base 100)', subtitulo: '', corpo: caixaGrafico('g-indice'), fonte, id: 'c-ind' })}
+      ${cartao({ titulo: 'Comparativo das variáveis', subtitulo: ' ',
+    corpo: `${caixaGrafico('g-comparativo')}<div class="comparativo-barras so-mobile" id="comp-barras"></div>`, fonte, id: 'c-comp' })}
+      ${cartao({ titulo: 'Quem avançou e quem recuou na produção', subtitulo: ' ', corpo: '<div id="avanco"></div>', fonte, id: 'c-avanco' })}
     </div>
 
-    <section class="cartao" id="c-estados">
+    <section class="cartao" id="c-ind">
       <div class="cartao-topo">
-        <div><h2>Série histórica e mapa por estado</h2>
-          <p class="subtitulo" id="sub-estados"></p></div>
-        <div class="abas" id="abas-metrica" role="group" aria-label="Variável">
-          ${Object.entries(METRICAS).map(([k, m]) => `<button type="button" data-m="${k}" style="--cor:${m.cor}" aria-pressed="${k === estado.metrica}">${m.rotulo}</button>`).join('')}
-        </div>
+        <div><h2>Evolução conjunta das métricas</h2><p class="subtitulo" id="sub-ind"></p></div>
+        <span class="etiqueta-fixo" title="Este gráfico parte sempre de 2001 e não muda com o filtro de período; só muda com o estado.">Gráfico fixo</span>
       </div>
-      <div class="duas-colunas">
-        <div>${caixaGrafico('g-serie', true)}</div>
-        <div>${caixaGrafico('g-mapa-uf', true)}<div id="leg-mapa"></div></div>
-      </div>
-      <p class="fonte">${escapar(fonte)} Clique em um estado do mapa para ver sua série.</p>
+      ${caixaGrafico('g-indice', true)}
+      <p class="fonte">${escapar(fonte)} <span id="nota-indice"></span></p>
     </section>
 
     <section class="cartao" id="c-bolhas">
-      <h2>Principais municípios produtores</h2>
-      <p class="subtitulo">Volume produzido no último ano, por município.</p>
+      <div class="cartao-topo">
+        <div><h2>Principais municípios</h2><p class="subtitulo" id="sub-bolhas"></p></div>
+        ${abasMetrica('abas-mun', estado.metricaMun, 'Variável dos municípios')}
+      </div>
       <div class="abas abas-vista so-mobile" id="abas-bolhas" role="group" aria-label="Visualização">
         <button type="button" data-vista="ranking" aria-pressed="true">Ranking</button>
         <button type="button" data-vista="mapa" aria-pressed="false">Mapa de bolhas</button>
@@ -103,18 +114,35 @@ function montarEsqueleto() {
             <button type="button" data-zoom="-" data-zoom-alvo="g-bolhas" aria-label="Afastar">−</button></div>
           ${caixaGrafico('g-bolhas')}</div>
           <div class="legenda-polos" id="leg-bolhas"></div></div>
-        <div class="ranking"><h3>Ranking de municípios</h3><p>Mil toneladas</p><ol id="rank"></ol>
+        <div class="ranking"><h3>Ranking de municípios</h3><p id="rank-un"></p><ol id="rank"></ol>
           <button type="button" class="ver-mais so-mobile" id="rank-mais" hidden></button></div>
       </div>
       <p class="fonte">${escapar(fonte)}</p>
     </section>
 
-    ${cartao({ titulo: 'Volume produzido por polo', subtitulo: 'Mil toneladas por ano.', corpo: caixaGrafico('g-polos', true), fonte, id: 'c-polos' })}
+    <section class="cartao" id="c-estados">
+      <div class="cartao-topo">
+        <div><h2>Série histórica e mapa por estado</h2>
+          <p class="subtitulo" id="sub-estados"></p></div>
+        ${abasMetrica('abas-metrica', estado.metrica, 'Variável')}
+      </div>
+      <div class="duas-colunas serie-mapa">
+        <div>${caixaGrafico('g-serie', true)}</div>
+        <div>${caixaGrafico('g-mapa-uf', true)}<div id="leg-mapa"></div>
+          <p class="dica-centro">Clique em um estado do mapa para ver sua série.</p></div>
+      </div>
+      <p class="fonte">${escapar(fonte)}</p>
+    </section>
 
-    ${cartao({ titulo: 'Resumo dos últimos 6 anos', corpo: '<div id="tab-resumo"></div>', fonte, id: 'c-resumo' })}`;
+    ${cartao({ titulo: 'Quantidade produzida por polo', subtitulo: 'Mil toneladas por ano.', corpo: caixaGrafico('g-polos', true), fonte, id: 'c-polos' })}
+
+    ${cartao({ titulo: 'Resumo por ano', subtitulo: ' ', corpo: '<div id="tab-resumo"></div>', fonte, id: 'c-resumo' })}`;
 
   document.querySelectorAll('#abas-metrica button').forEach((b) => {
     b.onclick = () => { estado.metrica = b.dataset.m; atualizarEstados(); };
+  });
+  document.querySelectorAll('#abas-mun button').forEach((b) => {
+    b.onclick = () => { estado.metricaMun = b.dataset.m; atualizarMunicipios(); };
   });
   // Celular: alterna entre ranking e mapa de bolhas (no desktop os dois ficam lado a lado)
   document.querySelectorAll('#abas-bolhas button').forEach((b) => {
@@ -133,46 +161,75 @@ function montarEsqueleto() {
 
 const dadosAtuais = () => (estado.uf && ufs?.ufs[estado.uf] ? ufs.ufs[estado.uf] : brasil);
 const nomeAtual = () => (estado.uf && ufs?.ufs[estado.uf] ? ufs.ufs[estado.uf].nome : 'Brasil');
-
-function recorte(d) {
-  const anos = ultimos(d.anos, estado.periodo);
-  const n = anos.length;
-  return { anos, valores: (k) => d.series[k].slice(d.series[k].length - n) };
-}
+const sub = (id, texto) => { const el = document.querySelector(`#${id} [data-sub]`); if (el) el.textContent = texto; };
 
 function atualizar() {
   const d = dadosAtuais();
   const sufixo = ` · ${nomeAtual()}`;
+  const recorte = textoRecorte(estado.ano, brasil);
   document.querySelector('#c-comp h2').textContent = `Comparativo das variáveis${sufixo}`;
-  document.querySelector('#c-ind h2').textContent = `Evolução relativa (índice base 100)${sufixo}`;
-  document.querySelector('#c-comp [data-sub]')?.remove();
-  montarKpis('kpis', [
-    { chave: 'area_destinada', rotulo: 'Área plantada', unidade: 'ha', decimais: 0 },
-    { chave: 'produtividade', rotulo: 'Produtividade', unidade: 't/ha', decimais: 1 },
-    { chave: 'quantidade_mil_t', rotulo: 'Volume produzido', unidade: 'mil t', decimais: 0 },
-    { chave: 'vbp_milhoes', rotulo: 'VBP', unidade: 'R$ mi', decimais: 0 },
-  ], d.kpis);
-  desenharComparativo('g-comparativo', d.kpis);
-  document.getElementById('comp-barras').innerHTML = comparativoBarrasHTML(d.kpis);
+  document.querySelector('#c-avanco h2').textContent = `Quem avançou e quem recuou na produção${sufixo}`;
+
+  montarKpis('kpis', KPIS, kpisDoRecorte(d, estado.ano, KPIS.map((k) => k.chave)));
+
+  const valores = Object.fromEntries(Object.keys(METRICAS).map((k) => [k, valorEntidade(d, k, estado.ano)]));
+  sub('c-comp', `${recorte} · escala linear`);
+  desenharComparativo('g-comparativo', valores);
+  document.getElementById('comp-barras').innerHTML = comparativoBarrasHTML(valores);
+
+  atualizarAvanco(d);
+
   const ind = d.indice_base100;
-  if (ind?.anos) {
-    const n = estado.periodo ? Math.min(estado.periodo, ind.anos.length) : ind.anos.length;
-    const cortar = (a) => a?.slice(a.length - n);
-    desenharIndice('g-indice', { ...ind, anos: cortar(ind.anos), area_destinada: cortar(ind.area_destinada),
-      produtividade: cortar(ind.produtividade), quantidade: cortar(ind.quantidade), vbp: cortar(ind.vbp) });
-  } else desenharIndice('g-indice', null);
+  document.getElementById('sub-ind').textContent = `Índice 100 = Ano ${ind?.ano_base ?? brasil.anos[0]} · ${nomeAtual()}`;
+  desenharIndice('g-indice', ind?.anos ? ind : null);
+  document.getElementById('nota-indice').textContent = ind?.vbp_deflacionado
+    ? `VBP deflacionado pelo IGP-DI (R$ de ${brasil.meta.ultimo_ano}); as demais séries em quantidades físicas.` : 'VBP em valores nominais.';
+
+  atualizarMunicipios();
   atualizarEstados();
-  atualizarBolhas();
   atualizarPolos();
-  const r = recorte(d);
-  const ult = r.anos.slice(-6);
-  const pegar = (k) => r.valores(k).slice(-6);
-  tabelaResumo('tab-resumo',
-    [{ rotulo: 'Ano', chave: 'ano' }, { rotulo: 'Área plantada (ha)', chave: 'area_destinada' }, { rotulo: 'Área colhida (ha)', chave: 'area_colhida' },
-      { rotulo: 'Produtividade (t/ha)', chave: 'produtividade', decimais: 1 }, { rotulo: 'Volume (mil t)', chave: 'quantidade_mil_t' },
-      { rotulo: 'VBP (R$ mi)', chave: 'vbp_milhoes' }],
-    ult.map((ano, i) => ({ ano, area_destinada: pegar('area_destinada')[i], area_colhida: pegar('area_colhida')[i],
-      produtividade: pegar('produtividade')[i], quantidade_mil_t: pegar('quantidade_mil_t')[i], vbp_milhoes: pegar('vbp_milhoes')[i] })).reverse());
+  atualizarResumo(d);
+}
+
+function atualizarAvanco(d) {
+  const el = document.getElementById('avanco');
+  if (!municipios) { el.innerHTML = '<div class="aviso-grafico">Dados de municípios indisponíveis.</div>'; return; }
+  const lista = municipios.municipios.filter((m) => !estado.uf || m.u === estado.uf);
+  const res = avancouRecuou(lista, municipios.anos, estado.ano, 5, estado.uf ? 0.3 : 1);
+  el.innerHTML = avancouRecuouHTML(res);
+  desenharAvancouRecuou('g-avanco', res);
+  sub('c-avanco', `Variação da produção de cada município (%) em relação ao ano anterior · segue os filtros${res.semBase ? '' : ` · ${res.anoIni} → ${res.anoFim}`}`);
+  const rod = document.querySelector('#c-avanco .avanco-rodape');
+  if (rod) rod.textContent += ` Só municípios com ao menos ${estado.uf ? '300 t' : '1 mil t'} no ano de partida.`;
+}
+
+function atualizarMunicipios() {
+  const m = METRICAS[estado.metricaMun];
+  document.querySelectorAll('#abas-mun button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === estado.metricaMun)));
+  mostrarAbaAtiva('abas-mun');
+  document.getElementById('sub-bolhas').textContent = `${m.rotulo} (${m.longo}) · ${nomeAtual()} · ${textoRecorte(estado.ano, brasil)}`;
+  document.getElementById('rank-un').textContent = m.longo.charAt(0).toUpperCase() + m.longo.slice(1);
+  if (!municipios) {
+    document.getElementById('rank').innerHTML = '<li>Dados indisponíveis.</li>';
+    document.getElementById('g-bolhas').innerHTML = '<div class="aviso-grafico">Dados de municípios indisponíveis.</div>';
+    return;
+  }
+  const itens = municipios.municipios.filter((x) => !estado.uf || x.u === estado.uf)
+    .map((x) => ({ nome: x.n, uf: x.u, polo: x.p, lon: x.lon, lat: x.lat, valor: valorMunicipio(x, municipios.anos, estado.metricaMun, estado.ano) }))
+    .filter((x) => x.valor != null && x.valor > 0)
+    .sort((a, b) => b.valor - a.valor).slice(0, N_MUNICIPIOS);
+  if (!itens.length) {
+    document.getElementById('rank').innerHTML = '<li>Sem dados para este recorte.</li>';
+    document.getElementById('g-bolhas').innerHTML = '<div class="aviso-grafico">Sem dados de municípios para este recorte.</div>';
+    document.getElementById('leg-bolhas').innerHTML = '';
+    return;
+  }
+  desenharBolhas({ idMapa: 'g-bolhas', idRanking: 'rank', idLegenda: 'leg-bolhas', municipios: itens, malhaOk,
+    unidade: m.unidade, decimais: ['quantidade_mil_t', 'vbp_milhoes'].includes(estado.metricaMun) ? 1 : m.decimais });
+  const mais = document.getElementById('rank-mais');
+  mais.hidden = itens.length <= RANKING_CURTO;
+  mais.textContent = `Ver os ${itens.length} municípios →`;
+  document.getElementById('rank').classList.remove('completo');
 }
 
 function atualizarEstados() {
@@ -180,32 +237,20 @@ function atualizarEstados() {
   const m = METRICAS[estado.metrica];
   document.querySelectorAll('#abas-metrica button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === estado.metrica)));
   mostrarAbaAtiva('abas-metrica');
-  document.getElementById('sub-estados').textContent = `${m.rotulo} (${m.longo}) · ${nomeAtual()}`;
-  const r = recorte(d);
-  desenharSerie('g-serie', r.anos, r.valores(estado.metrica), { decimais: m.decimais, unidade: m.unidade, cor: m.cor });
-  const mapa = ufs?.mapa?.metricas?.[estado.metrica];
+  document.getElementById('sub-estados').textContent = `${m.rotulo} (${m.longo}) · ${nomeAtual()} · mapa: ${textoRecorte(estado.ano, brasil)}`;
+  desenharSerie('g-serie', d.anos, d.series[estado.metrica],
+    { decimais: m.decimais, unidade: m.unidade, cor: m.cor, destaque: estado.ano === TODO ? null : estado.ano });
   const elLeg = document.getElementById('leg-mapa');
-  if (!mapa) {
+  if (!ufs) {
     elLeg.innerHTML = '';
     desenharMapaUF('g-mapa-uf', { valores: {}, classes: {} }, { unidade: m.unidade, decimais: m.decimais, cor: m.cor });
     return;
   }
-  elLeg.innerHTML = legendaMapaHTML(m.cor);
-  desenharMapaUF('g-mapa-uf', mapa, { unidade: m.unidade, decimais: m.decimais, cor: m.cor, selecionado: estado.uf,
+  const valores = Object.fromEntries(Object.keys(ufs.ufs).map((s) => [s, valorEntidade(ufs.ufs[s], estado.metrica, estado.ano)]));
+  const { classes, quebras } = quintis(valores);
+  elLeg.innerHTML = legendaMapaHTML(m.cor, quebras, { decimais: m.decimais, unidade: m.unidade });
+  desenharMapaUF('g-mapa-uf', { valores, classes }, { unidade: m.unidade, decimais: m.decimais, cor: m.cor, selecionado: estado.uf,
     aoClicar: (sigla) => { if (!sigla || !ufs.ufs[sigla]) return; estado.uf = sigla; document.getElementById('f-uf').value = sigla; atualizar(); } });
-}
-
-function atualizarBolhas() {
-  if (!top?.municipios?.length) {
-    document.getElementById('rank').innerHTML = '<li>Dados indisponíveis.</li>';
-    document.getElementById('g-bolhas').innerHTML = '<div class="aviso-grafico">Dados de municípios indisponíveis.</div>';
-    return;
-  }
-  desenharBolhas({ idMapa: 'g-bolhas', idRanking: 'rank', idLegenda: 'leg-bolhas', municipios: top.municipios, malhaOk });
-  const mais = document.getElementById('rank-mais');
-  mais.hidden = top.municipios.length <= RANKING_CURTO;
-  mais.textContent = `Ver os ${top.municipios.length} municípios →`;
-  document.getElementById('rank').classList.remove('completo');
 }
 
 function atualizarPolos() {
@@ -213,10 +258,28 @@ function atualizarPolos() {
     document.getElementById('g-polos').innerHTML = '<div class="aviso-grafico">Dados dos polos indisponíveis.</div>';
     return;
   }
-  const n = estado.periodo ? Math.min(estado.periodo, polosSerie.anos.length) : polosSerie.anos.length;
-  const anos = polosSerie.anos.slice(polosSerie.anos.length - n);
-  const polos = polosSerie.polos.map((p) => ({ slug: p.slug, nome: p.nome, valores: p.quantidade_mil_t.slice(p.quantidade_mil_t.length - n) }));
-  desenharLinhasPolos('g-polos', anos, polos);
+  const polos = polosSerie.polos.map((p) => ({ slug: p.slug, nome: p.nome, valores: p.quantidade_mil_t }));
+  desenharLinhasPolos('g-polos', polosSerie.anos, polos);
+}
+
+/** Resumo dos 10 últimos anos (não depende do filtro de período) com marcador de alta/queda sobre o ano anterior. */
+function atualizarResumo(d) {
+  const n = Math.min(10, d.anos.length);
+  const idx = Array.from({ length: n }, (_, k) => d.anos.length - n + k);
+  const linhas = idx.map((i) => {
+    const l = { ano: d.anos[i] };
+    ['area_destinada', 'area_colhida', 'produtividade', 'quantidade_mil_t', 'vbp_milhoes'].forEach((c) => {
+      l[c] = d.series[c][i]; l[`var_${c}`] = d.variacao_anual_pct?.[c]?.[i] ?? null;
+    });
+    return l;
+  }).reverse();
+  sub('c-resumo', `${nomeAtual()} · ${n} últimos anos`);
+  document.getElementById('tab-resumo').classList.remove('mostrar-tudo');
+  tabelaResumo('tab-resumo',
+    [{ rotulo: 'Ano', chave: 'ano' }, { rotulo: 'Área plantada (ha)', chave: 'area_destinada' }, { rotulo: 'Área colhida (ha)', chave: 'area_colhida' },
+      { rotulo: 'Rendimento (t/ha)', chave: 'produtividade', decimais: 1 }, { rotulo: 'Quantidade produzida (k t)', chave: 'quantidade_mil_t' },
+      { rotulo: 'VBP (R$ mi)', chave: 'vbp_milhoes' }],
+    linhas, { ocultasNoCelular: Math.max(0, n - 5), rotuloMais: `Mostrar os últimos ${n} anos` });
 }
 
 iniciar();

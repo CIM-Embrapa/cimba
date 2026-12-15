@@ -7,7 +7,7 @@ import { montarCabecalho, textoSelo } from '../componentes/cabecalho-pagina.js';
 import { montarSubnav } from '../componentes/subnav.js';
 import { cartao, caixaGrafico } from '../componentes/cartao.js';
 import { getJSON } from '../api.js';
-import { SUBNAV_MERCADO_EXTERNO } from '../config-site.js';
+import { SUBNAV_MERCADO_EXTERNO, fonteCIMBA } from '../config-site.js';
 import { nf, pct, escapar } from '../formatadores.js';
 import { desenharPaisesVias, desenharVolumeProdutos, desenharMensal, COR_VIA } from '../charts/comercio.js';
 
@@ -77,8 +77,9 @@ const preco = (fob, kg) => (fob != null && kg > 0 ? (fob / kg) * 1000 : null);  
 const variacao = (atual, anterior) => (atual != null && anterior > 0 ? (atual / anterior - 1) * 100 : null);
 
 // Unidades que se ajustam ao tamanho dos números (as importações são bem menores que as exportações)
-const unidadeValor = (maxUSD) => (maxUSD >= 5e6 ? { div: 1e6, dec: 1, rotulo: 'US$ milhões' } : { div: 1e3, dec: 0, rotulo: 'mil US$' });
-const unidadeVolume = (maxKg) => (maxKg >= 1e7 ? { div: 1e6, dec: 1, rotulo: 'mil t' } : { div: 1e3, dec: 0, rotulo: 't' });
+// rotulo = por extenso (textos); curto = k / mi (tooltips e rótulos apertados)
+const unidadeValor = (maxUSD) => (maxUSD >= 5e6 ? { div: 1e6, dec: 1, rotulo: 'US$ milhões', curto: 'US$ mi' } : { div: 1e3, dec: 0, rotulo: 'US$ mil', curto: 'US$ k' });
+const unidadeVolume = (maxKg) => (maxKg >= 1e7 ? { div: 1e6, dec: 1, rotulo: 'mil toneladas', curto: 'k t' } : { div: 1e3, dec: 0, rotulo: 'toneladas', curto: 't' });
 
 // ---- página ---------------------------------------------------------------------------------
 async function iniciar() {
@@ -113,7 +114,7 @@ async function iniciar() {
   desenhar();
 }
 
-const fonte = () => `Fonte: Comex Stat (MDIC/SECEX) · valores FOB em US$ correntes${meta().demo ? ' · dados de demonstração' : ''}.`;
+const fonte = () => `${fonteCIMBA('Comex Stat (MDIC/SECEX), valores FOB em US$ correntes')}${meta().demo ? ' Dados de demonstração.' : ''}`;
 
 function montarEsqueleto() {
   raiz.innerHTML = `
@@ -121,7 +122,6 @@ function montarEsqueleto() {
     <section class="cartao" id="c-panorama">
       <div class="cartao-topo">
         <div><h2>Panorama dos produtos ${TEXTOS.verbo}s</h2><p class="subtitulo" data-sub></p></div>
-        <span class="etiqueta-fixo" title="Este quadro compara todos os produtos e todas as vias; os filtros Produto e Via não o alteram.">Gráfico fixo</span>
       </div>
       <div class="panorama">
         <div><p class="pergunta">${TEXTOS.perguntaPreco}</p><p class="destaque" id="d-preco"></p><div class="barras-h" id="b-preco"></div></div>
@@ -133,7 +133,7 @@ function montarEsqueleto() {
       ${cartao({ titulo: 'Principais países e vias', subtitulo: ' ', corpo: `<div class="legenda-polos" id="l-vias"></div>${caixaGrafico('g-paises')}`, fonte: fonte(), id: 'c-paises' })}
       ${cartao({ titulo: 'Volume por produto', subtitulo: ' ', corpo: caixaGrafico('g-produtos'), fonte: fonte(), id: 'c-produtos' })}
     </div>
-    ${cartao({ titulo: `Evolução mensal do valor ${TEXTOS.verbo}`, subtitulo: ' ', corpo: caixaGrafico('g-mensal', true), fonte: fonte(), id: 'c-mensal' })}`;
+    ${cartao({ titulo: `Evolução do valor ${TEXTOS.verbo}`, subtitulo: ' ', corpo: caixaGrafico('g-mensal', true), fonte: fonte(), id: 'c-mensal' })}`;
 }
 
 const sub = (id, texto) => { document.querySelector(`#${id} [data-sub]`).textContent = texto; };
@@ -164,7 +164,7 @@ function desenharPanorama() {
   const porPreco = [...itens].sort((a, b) => (b.preco ?? -1) - (a.preco ?? -1));
   const porVolume = [...itens].sort((a, b) => b.kg - a.kg);
   const un = unidadeVolume(porVolume[0].kg);
-  const nomeUn = un.rotulo === 'mil t' ? 'mil toneladas' : 'toneladas';
+  const nomeUn = un.rotulo;
 
   const lider = (el, item, texto) => {
     document.getElementById(el).innerHTML = item ? `${escapar(item.nome)} <span>${texto}</span>` : 'Sem registros neste ano';
@@ -191,8 +191,8 @@ function desenharKpis() {
   const n = mesesNoAno(ano);
   const atual = { fob: soma('fob', ano, { ateMes: n }), kg: soma('kg', ano, { ateMes: n }) };
   const ant = { fob: soma('fob', ano - 1, { ateMes: n }), kg: soma('kg', ano - 1, { ateMes: n }) };
-  const comparacao = n < 12 ? `vs. jan–${MESES[n - 1]} ${ano - 1}` : 'vs. ano anterior';
-  const uv = (atual.fob || 0) >= 1e6 ? { div: 1e6 } : { div: 1e3 };   // KPI: US$ mi a partir de 1 milhão
+  const comparacao = n < 12 ? `vs. jan–${MESES[n - 1]} ${ano - 1}` : `vs. ${ano - 1}`;
+  const uv = (atual.fob || 0) >= 1e6 ? { div: 1e6 } : { div: 1e3 };   // KPI: US$ milhões a partir de 1 milhão
   const uk = unidadeVolume(atual.kg || 0);
   const cartaoKpi = (rotulo, valor, unidade, v) => `<div class="cartao kpi"><div class="rotulo">${rotulo}</div>
     <div class="valor">${valor}<small>${unidade}</small></div>
@@ -201,7 +201,7 @@ function desenharKpis() {
   const rot = rotuloAno(ano);
   document.getElementById('kpis').innerHTML = [
     cartaoKpi(`Valor ${TEXTOS.verbo} ${rot}`, atual.fob == null ? '—' : nf(atual.fob / uv.div, uv.div === 1e6 ? 1 : 0),
-      uv.div === 1e6 ? 'US$ mi' : 'mil US$', variacao(atual.fob, ant.fob)),
+      uv.div === 1e6 ? 'US$ milhões' : 'US$ mil', variacao(atual.fob, ant.fob)),
     cartaoKpi(`Volume ${TEXTOS.verbo} ${rot}`, atual.kg == null ? '—' : nf(atual.kg / uk.div, uk.dec), uk.rotulo,
       variacao(atual.kg, ant.kg)),
     cartaoKpi(`Preço médio ${rot}`, nf(preco(atual.fob, atual.kg), 0), 'US$/t',
@@ -229,7 +229,7 @@ function desenharProdutos() {
   const kgs = dados.produtos.map((p) => ({ nome: p.nome, kg: soma('kg', ano, { produtos: [p.id] }) || 0 }));
   const un = unidadeVolume(Math.max(...kgs.map((i) => i.kg)));
   const via = estado.via === 'todas' ? 'todas as vias' : `via ${estado.via.toLowerCase()}`;
-  sub('c-produtos', `${un.rotulo === 'mil t' ? 'Mil toneladas' : 'Toneladas'}, ${rotuloAno(ano)} · ${via}`);
+  sub('c-produtos', `${un.rotulo.charAt(0).toUpperCase()}${un.rotulo.slice(1)}, ${rotuloAno(ano)} · ${via}`);
   desenharVolumeProdutos('g-produtos', kgs.map((i) => ({ nome: i.nome, valor: i.kg / un.div })), un);
 }
 
@@ -239,7 +239,7 @@ function desenharEvolucao() {
   for (let a = fim; a > fim - N_ANOS_MENSAL && a >= meta().primeiro_ano; a -= 1) anos.push(a);
   const brutas = anos.map((a) => ({ ano: a, dados: mensal('fob', a) }));
   const max = Math.max(0, ...brutas.flatMap((s) => s.dados.map((v) => v || 0)));
-  const un = max >= 1e6 ? { div: 1e6, dec: 1, rotulo: 'US$ milhões' } : { div: 1e3, dec: 0, rotulo: 'mil US$' };
+  const un = unidadeValor(max >= 1e6 ? 1e7 : 0);
   sub('c-mensal', `${un.rotulo} · comparação mensal de ${anos.length} anos (${anos[anos.length - 1]}–${fim}) · ${filtroTexto()}`);
   desenharMensal('g-mensal', brutas.map((s) => ({ ano: s.ano, dados: s.dados.map((v) => (v == null ? null : v / un.div)) })),
     { ...un, dec: un.div === 1e6 ? 2 : 0 });

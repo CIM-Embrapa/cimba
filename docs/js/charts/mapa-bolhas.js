@@ -7,19 +7,20 @@ export const RANKING_CURTO = 10;   // no celular, o ranking mostra 10 e um botã
 const corDe = (m) => (m.polo ? COR_POLO[m.polo] || COR_FORA_DOS_POLOS : COR_FORA_DOS_POLOS);
 
 /**
- * Mapa de bolhas + ranking. municipios = lista de top-municipios.json. Requer a malha já registrada.
+ * Mapa de bolhas + ranking. municipios = [{ nome, uf, polo, lon, lat, valor }] já ordenados (maior primeiro);
+ * unidade/decimais = como mostrar `valor`. Requer a malha já registrada.
  * Devolve nada; liga hover do ranking às bolhas e os botões + / −.
  */
-export function desenharBolhas({ idMapa, idRanking, idLegenda, municipios, malhaOk }) {
+export function desenharBolhas({ idMapa, idRanking, idLegenda, municipios, malhaOk, unidade = 'mil t', decimais = 1 }) {
   const rank = document.getElementById(idRanking);
-  const max = Math.max(...municipios.map((m) => m.quantidade_mil_t || 0), 1);
+  const max = Math.max(...municipios.map((m) => m.valor || 0), 1);
   if (rank) {
     rank.innerHTML = municipios.map((m, i) => `
       <li data-i="${i}"${i >= RANKING_CURTO ? ' class="extra"' : ''}>
         <span class="pos">${i + 1}</span><span class="ponto" style="background:${corDe(m)}"></span>
         <span class="nome">${escapar(m.nome)}${m.uf ? ` · ${m.uf}` : ''}</span>
-        <span class="barra"><i style="width:${((m.quantidade_mil_t || 0) / max) * 100}%;background:${corDe(m)}"></i></span>
-        <span class="num">${nf(m.quantidade_mil_t, 1)}</span>
+        <span class="barra"><i style="width:${((m.valor || 0) / max) * 100}%;background:${corDe(m)}"></i></span>
+        <span class="num">${nf(m.valor, decimais)}</span>
       </li>`).join('');
   }
   const leg = document.getElementById(idLegenda);
@@ -27,7 +28,7 @@ export function desenharBolhas({ idMapa, idRanking, idLegenda, municipios, malha
     const usados = POLOS.filter((p) => municipios.some((m) => m.polo === p.slug));
     leg.innerHTML = usados.map((p) => `<span><i style="background:${p.cor}"></i>${escapar(p.nome)}</span>`).join('')
       + (municipios.some((m) => !m.polo) ? `<span><i style="background:${COR_FORA_DOS_POLOS}"></i>Fora dos polos monitorados</span>` : '')
-      + '<small>Tamanho da bolha proporcional à produção do município</small>';
+      + '<small>Tamanho da bolha proporcional ao valor do município</small>';
   }
 
   const g = iniciar(idMapa);
@@ -41,13 +42,13 @@ export function desenharBolhas({ idMapa, idRanking, idLegenda, municipios, malha
   const roam = () => (!celular ? true : zoom > 1 ? 'move' : false);
   g.setOption({
     animation: false,
-    tooltip: { trigger: 'item', formatter: (p) => `${escapar(p.data.nome)}${p.data.uf ? ` · ${p.data.uf}` : ''}<br><b>${nf(p.data.quantidade_mil_t, 1)} mil t</b>` },
-    geo: { map: 'br-uf', roam: roam(), zoom, layoutCenter: ['50%', '52%'], layoutSize: '96%',
-      itemStyle: { areaColor: '#e8f3ee', borderColor: '#00773d', borderWidth: 0.5 }, emphasis: { disabled: true }, silent: false },
+    tooltip: { trigger: 'item', formatter: (p) => `${escapar(p.data.nome)}${p.data.uf ? ` · ${p.data.uf}` : ''}<br><b>${nf(p.data.valor, decimais)} ${unidade}</b>` },
+    geo: { map: 'br-uf', roam: roam(), zoom, layoutCenter: ['50%', '52%'], layoutSize: '96%', aspectScale: 1,
+      itemStyle: { areaColor: '#f4faf8', borderColor: '#00773d', borderWidth: 0.5 }, emphasis: { disabled: true }, silent: false },
     series: [{
       type: 'scatter', coordinateSystem: 'geo', zlevel: 2,
       symbolSize: (v) => Math.max(12, Math.sqrt(v[2]) * k),
-      data: comCoord.map((m) => ({ ...m, value: [m.lon, m.lat, m.quantidade_mil_t],
+      data: comCoord.map((m) => ({ ...m, value: [m.lon, m.lat, m.valor],
         itemStyle: { color: corDe(m), opacity: 0.88, borderColor: '#fff', borderWidth: 2 } })),
       label: { show: true, position: 'right', formatter: (p) => p.data.nome, fontSize: 10, color: '#3a3a3a',
         backgroundColor: 'rgba(255,255,255,.85)', padding: [2, 5], borderRadius: 3 },

@@ -7,17 +7,28 @@ const POR_EXTENSO = { 10: 'Dez', 11: 'Onze', 12: 'Doze', 13: 'Treze', 14: 'Cator
 
 // Textos e ordem seguem a tela "Início" do protótipo no Figma.
 const EIXOS = [
-  ['01', 'Mercado Interno', 'Área, produtividade, volume e valor da produção por região.', 'mercado-interno.html'],
+  ['01', 'Mercado Interno', 'Área, rendimento, quantidade produzida e valor da produção por região.', 'mercado-interno.html'],
   ['02', 'Mercado Externo', 'Exportações, importações e o cenário mundial da banana.', 'exportacoes.html'],
   ['03', 'Mercado de Trabalho', 'Empregos e salários na cadeia produtiva.', 'mercado-trabalho.html'],
   ['04', 'Cotação', 'Preços ao produtor, deflacionados, e custos de produção.', 'em-construcao.html?secao=Cota%C3%A7%C3%A3o'],
 ];
 
+// Notícias: um objeto por notícia, todas com os mesmos campos. A lista é ordenada da mais recente para a mais antiga
+// (basta acrescentar uma linha; a ordem é calculada pela data em formato AAAA-MM-DD).
 const NOTICIAS = [
-  ['img/web/noticia-1.jpg', 'Bananas maduras empilhadas em uma banca', 'Embrapa cria o CIMBA: Centro de Inteligência e Mercado da Banana', '14/12/2026'],
-  ['img/web/noticia-2.jpg', 'Bananeiras', 'Duas cultivares da Embrapa são resistentes à mais grave doença mundial das bananeiras', '26/08/2025', 'https://www.embrapa.br/web/portal/busca-de-noticias/-/noticia/102605261/duas-cultivares-da-embrapa-sao-resistentes-a-mais-grave-doenca-mundial-das-bananeiras'],
-  ['img/web/noticia-3.jpg', 'Sigatoka-negra da bananeira', 'Embrapa lança publicação técnica sobre a sigatoka-negra da bananeira no Brasil', '30/09/2026', 'https://www.embrapa.br/busca-de-noticias/-/noticia/148257872/embrapa-lanca-publicacao-tecnica-sobre--a-sigatoka-negra-da-bananeira-no-brasil?p_auth=MLEnKilE#p_buscanoticia_WAR_pcebusca'],
-];
+  { data: '2026-12-14', imagem: 'img/web/noticia-1.jpg', alt: 'Bananas maduras empilhadas em uma banca', fonte: 'Embrapa',
+    titulo: 'Embrapa cria o CIMBA: Centro de Inteligência e Mercado da Banana',
+    resumo: 'O CIMBA reúne, em um só lugar, informações sobre a produção, o comércio e os preços da banana.', link: '' },
+  { data: '2026-09-30', imagem: 'img/web/noticia-3.jpg', alt: 'Sigatoka-negra da bananeira', fonte: 'Embrapa',
+    titulo: 'Embrapa lança publicação técnica sobre a sigatoka-negra da bananeira no Brasil',
+    resumo: 'A publicação técnica reúne informações sobre a sigatoka-negra, doença que atinge as bananeiras no Brasil.',
+    link: 'https://www.embrapa.br/busca-de-noticias/-/noticia/148257872/embrapa-lanca-publicacao-tecnica-sobre--a-sigatoka-negra-da-bananeira-no-brasil?p_auth=MLEnKilE#p_buscanoticia_WAR_pcebusca' },
+  { data: '2025-08-26', imagem: 'img/web/noticia-2.jpg', alt: 'Bananeiras', fonte: 'Embrapa',
+    titulo: 'Duas cultivares da Embrapa são resistentes à mais grave doença mundial das bananeiras',
+    resumo: 'Duas cultivares desenvolvidas pela Embrapa apresentam resistência à doença mais grave das bananeiras no mundo.',
+    link: 'https://www.embrapa.br/web/portal/busca-de-noticias/-/noticia/102605261/duas-cultivares-da-embrapa-sao-resistentes-a-mais-grave-doenca-mundial-das-bananeiras' },
+].sort((x, y) => y.data.localeCompare(x.data));
+const dataNoticia = (iso) => iso.split('-').reverse().join('/');
 
 const LINKS = [
   ['Associações e cooperativas', 'Entidades que representam e organizam os produtores.', 'explorar.html#associacoes'],
@@ -60,10 +71,10 @@ document.getElementById('conteudo').innerHTML = `
 
   <section class="secao"><div class="container mapas">
     <div>
-      <p class="kicker">Mapa</p>
+      <p class="kicker">Mapa da Banana</p>
       <h2>Visualize a bananicultura no território</h2>
       <p class="lead" >Veja onde estão os polos e os municípios que mais produzem banana no Brasil e navegue pelo mapa para comparar regiões.</p>
-      <a class="botao" href="${EM_CONSTRUCAO('Mapa')}">Abrir o mapa →</a>
+      <a class="botao" href="${EM_CONSTRUCAO('Mapa da Banana')}">Abrir o Mapa da Banana →</a>
     </div>
     <figure class="mapa-figura">
       <img class="imagem" src="img/web/mapa.jpg" alt="Mapa de satélite com os municípios do Polo do Vale do Ribeira marcados" loading="lazy">
@@ -85,10 +96,10 @@ document.getElementById('conteudo').innerHTML = `
   <section class="secao"><div class="container">
     <div class="cabeca-secao"><div><p class="kicker">Notícias</p><h2>Últimas notícias</h2></div>
       <a class="link-sublinhado" href="${EM_CONSTRUCAO('Notícias')}">Todas as notícias →</a></div>
-    <div class="noticias">${NOTICIAS.map(([img, alt, titulo, data, href]) => `
-      <article class="noticia"><img class="foto" src="${img}" alt="${alt}" loading="lazy"><p class="kicker">Notícias</p>
-      <h3>${href ? `<a href="${href}" target="_blank" rel="noopener noreferrer">${titulo}</a>` : titulo}</h3>
-      <p>Texto provisório com um resumo curto da notícia, em até duas ou três linhas, para ilustrar a organização do cartão.</p><time>${data}</time></article>`).join('')}
+    <div class="noticias">${NOTICIAS.map((n) => `
+      <article class="noticia"><img class="foto" src="${n.imagem}" alt="${n.alt}" loading="lazy"><p class="kicker">Notícias</p>
+      <h3>${n.link ? `<a href="${n.link}" target="_blank" rel="noopener noreferrer">${n.titulo}</a>` : n.titulo}</h3>
+      <p>${n.resumo}</p><time datetime="${n.data}">${n.fonte} · ${dataNoticia(n.data)}</time></article>`).join('')}
     </div>
   </div></section>
 
