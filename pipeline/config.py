@@ -40,9 +40,9 @@ RENOMEAR_POLOS = {
 }
 # Polos que existem no protótipo (para avisar se faltar algum na planilha)
 POLOS_ESPERADOS = [
-    "Baixo Sul Baiano", "Bom Jesus da Lapa", "Centro Goiano", "Delfinópolis", "Linhares",
-    "Norte de Minas Gerais", "Norte de Santa Catarina", "Sudoeste Paraense",
-    "Vale do Ribeira", "Vale do São Francisco",
+    "Alto do Rodrigues", "Baixo Sul Baiano", "Bom Jesus da Lapa", "Centro Goiano", "Delfinópolis",
+    "Limoeiro do Norte", "Linhares", "Norte de Minas Gerais", "Norte de Santa Catarina",
+    "Sudoeste Paraense", "Vale do Ribeira", "Vale do São Francisco", "Vicência",
 ]
 
 # --- FAOSTAT (mercado externo · mundo) ---------------------------------------

@@ -2,6 +2,9 @@ import { montarNavbar } from '../componentes/navbar.js';
 import { montarRodape } from '../componentes/rodape.js';
 import { POLOS, NOME_COMPLETO } from '../config-site.js';
 
+// Quantidade de polos por extenso, para o título da seção de polos.
+const POR_EXTENSO = { 10: 'Dez', 11: 'Onze', 12: 'Doze', 13: 'Treze', 14: 'Catorze', 15: 'Quinze', 16: 'Dezesseis' };
+
 // Textos e ordem seguem a tela "Início" do protótipo no Figma.
 const EIXOS = [
   ['01', 'Mercado Interno', 'Área, produtividade, volume e valor da produção por região.', 'mercado-interno.html'],
@@ -70,7 +73,7 @@ document.getElementById('conteudo').innerHTML = `
 
   <section class="secao polos"><div class="container">
     <p class="kicker">Polos produtores</p>
-    <h2>Dez polos acompanhados de perto</h2>
+    <h2>${POR_EXTENSO[POLOS.length] || POLOS.length} polos acompanhados de perto</h2>
     <p class="lead" >Compare produção e preços de cada polo e entenda onde a banana é cultivada.</p>
     <div class="polos-grade">${POLOS.map((p) => `
       <a class="polo-cartao" href="mercado-interno.html?polo=${p.slug}"><i style="background:${p.cor}"></i>
