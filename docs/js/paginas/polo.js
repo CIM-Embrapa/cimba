@@ -14,8 +14,8 @@ import { mostrarAbaAtiva } from '../charts/base.js';
 const KPIS = [
   { chave: 'area_destinada', rotulo: 'Área plantada', unidade: 'hectares', decimais: 0 },
   { chave: 'produtividade', rotulo: 'Rendimento', unidade: 't/ha', decimais: 1 },
-  { chave: 'quantidade_mil_t', rotulo: 'Quantidade produzida', unidade: 'mil toneladas', decimais: 0 },
-  { chave: 'vbp_milhoes', rotulo: 'VBP', unidade: 'R$ milhões', decimais: 0 },
+  { chave: 'quantidade_mil_t', rotulo: 'Quantidade produzida', unidade: 'mil toneladas', decimais: 0, decimaisPequenos: 1 },
+  { chave: 'vbp_milhoes', rotulo: 'VBP', unidade: 'R$ milhões', decimais: 0, decimaisPequenos: 1 },
 ];
 
 /** Tela de um polo (modelo do protótipo "Mercado Interno · Bom Jesus da Lapa"). Chamada por mercado-interno.js com ?polo=slug. */

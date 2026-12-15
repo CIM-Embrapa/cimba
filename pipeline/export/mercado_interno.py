@@ -100,17 +100,24 @@ def _municipios(muni: pd.DataFrame, polos: pd.DataFrame, ultimo: int, n_uf: int 
     com_q = m.dropna(subset=["q"])
     for _, g in com_q.groupby(["uf", "ano"]):
         manter |= set(g.nlargest(n_uf, "q")["codigo"])
-    m = m[m["codigo"].isin(manter)]
+    # Todos os municípios que já produziram banana desde 2001 entram no catálogo (busca por município);
+    # os que não entram nos rankings vão para um arquivo à parte, baixado só quando alguém escolhe um deles.
+    produziu = set(m.loc[(m["q"] > 0) | (m["area_colhida"] > 0), "codigo"])
+    m = m[m["codigo"].isin(manter | produziu)]
     por_cod = polos.drop_duplicates("cod_municipio").set_index("cod_municipio")["slug"]
-    itens = []
+    itens, demais, catalogo = [], [], []
     for cod, g in m.groupby("codigo"):
         g = g.set_index("ano").reindex(anos)
         nome = m.loc[m["codigo"] == cod, "nome"].iloc[0]
-        itens.append({"c": cod, "n": nome, "u": SIGLA_POR_CODIGO.get(cod[:2]), "p": por_cod.get(cod),
-                      "ad": serie(g["area_destinada"], 0), "ac": serie(g["area_colhida"], 0),
-                      "q": serie(g["q"], 3), "v": serie(g["vbp"] / 1000, 3)})
-    itens.sort(key=lambda i: (i["u"] or "", i["n"]))
-    return anos, itens
+        it = {"c": cod, "n": nome, "u": SIGLA_POR_CODIGO.get(cod[:2]), "p": por_cod.get(cod),
+              "ad": serie(g["area_destinada"], 0), "ac": serie(g["area_colhida"], 0),
+              "q": serie(g["q"], 3), "v": serie(g["vbp"] / 1000, 3)}
+        catalogo.append([cod, nome, it["u"]])
+        (itens if cod in manter else demais).append(it)
+    chave = lambda i: (i["u"] or "", i["n"])          # noqa: E731
+    itens.sort(key=chave); demais.sort(key=chave)
+    catalogo.sort(key=lambda c: (c[2] or "", c[1]))
+    return anos, itens, demais, catalogo
 
 
 def _classes(valores: dict):
@@ -240,7 +247,7 @@ def gerar(dados: dict, polos: pd.DataFrame, demo: bool = False, saida=None, defl
         else:
             coords = {}
     # Séries anuais dos municípios (rankings por ano, ganhos e perdas de participação, municípios dos polos)
-    anos_m, mun_itens = _municipios(muni, polos, ultimo_br)
+    anos_m, mun_itens, mun_demais, catalogo = _municipios(muni, polos, ultimo_br)
     topo_ids = set()
     for k in ("q", "ac", "ad", "v"):                       # quem pode aparecer num ranking "Principais municípios"
         for i, _ in enumerate(anos_m):
@@ -254,8 +261,14 @@ def gerar(dados: dict, polos: pd.DataFrame, demo: bool = False, saida=None, defl
         "meta": {"id": "mi-municipios", "titulo": "Municípios produtores", "fonte": FONTE,
                  "periodicidade": "anual", "ultimo_ano": ultimo_br, "atualizado_em": _hoje(), **flag},
         "unidades": {"ad": "ha", "ac": "ha", "q": "mil t", "v": "R$ milhões (valores nominais)"},
-        "anos": anos_m, "municipios": mun_itens})
+        "anos": anos_m, "municipios": mun_itens, "catalogo": catalogo,
+        # fator para deixar o VBP em R$ do último ano (IGP-DI), usado no índice base 100 de um município
+        "deflator_vbp": None if deflator is None or ultimo_br not in deflator.index else
+        [valor(deflator.loc[ultimo_br] / deflator.loc[a], 5) if a in deflator.index else None for a in anos_m]})
     registrar("mi-municipios", "mercado-interno/municipios.json", ultimo_br)
+    gravar(saida / "mercado-interno" / "municipios-demais.json", {
+        "meta": {"id": "mi-municipios-demais", "titulo": "Demais municípios produtores", "fonte": FONTE, **flag},
+        "anos": anos_m, "municipios": mun_demais})
 
     ano_m, itens = _top_municipios(muni, polos, coords)
     if itens:

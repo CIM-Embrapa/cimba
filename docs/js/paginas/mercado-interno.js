@@ -6,7 +6,7 @@ import { montarKpis } from '../componentes/kpis.js';
 import { cartao, caixaGrafico } from '../componentes/cartao.js';
 import { tabelaResumo } from '../componentes/tabela-resumo.js';
 import { avancouRecuouHTML, desenharAvancouRecuou } from '../componentes/avancou-recuou.js';
-import { TODO, valorEntidade, valorMunicipio, kpisDoRecorte, textoRecorte, avancouRecuou, opcoesPeriodo, lerPeriodo } from '../componentes/mi-dados.js';
+import { TODO, valorEntidade, valorMunicipio, kpisDoRecorte, textoRecorte, avancouRecuou, opcoesPeriodo, lerPeriodo, entidadeMunicipio } from '../componentes/mi-dados.js';
 import { getJSON } from '../api.js';
 import { METRICAS, UF_ALFABETICA, fonteCIMBA } from '../config-site.js';
 import { escapar } from '../formatadores.js';
@@ -28,15 +28,16 @@ montarSubnav(slugPolo || 'brasil');
 montarRodape();
 
 // ano = número (um ano) ou TODO ("Todo o período"); metrica = série histórica e mapa; metricaMun = principais municípios
-const estado = { ano: null, uf: '', metrica: 'quantidade_mil_t', metricaMun: 'quantidade_mil_t' };
+const estado = { ano: null, uf: '', mun: '', metrica: 'quantidade_mil_t', metricaMun: 'quantidade_mil_t' };
+let demais = null; let entidadeMun = null;      // municípios fora do arquivo principal (baixados sob demanda) e o município escolhido
 let manifest = null; let brasil = null; let ufs = null; let polosSerie = null; let municipios = null; let malhaOk = false;
 
 const N_MUNICIPIOS = 15;
 const KPIS = [
   { chave: 'area_destinada', rotulo: 'Área plantada', unidade: 'hectares', decimais: 0 },
   { chave: 'produtividade', rotulo: 'Rendimento', unidade: 't/ha', decimais: 1 },
-  { chave: 'quantidade_mil_t', rotulo: 'Quantidade produzida', unidade: 'mil toneladas', decimais: 0 },
-  { chave: 'vbp_milhoes', rotulo: 'VBP', unidade: 'R$ milhões', decimais: 0 },
+  { chave: 'quantidade_mil_t', rotulo: 'Quantidade produzida', unidade: 'mil toneladas', decimais: 0, decimaisPequenos: 1 },
+  { chave: 'vbp_milhoes', rotulo: 'VBP', unidade: 'R$ milhões', decimais: 0, decimaisPequenos: 1 },
 ];
 
 async function iniciar() {
@@ -61,12 +62,13 @@ async function iniciar() {
       { id: 'f-periodo', rotulo: 'Período', opcoes: opcoesPeriodo(brasil.meta.ultimo_ano) },
       { id: 'f-uf', rotulo: 'Estado', opcoes: [{ valor: '', rotulo: 'Brasil' }, ...UF_ALFABETICA
         .filter(([s]) => !ufs || ufs.ufs[s]).map(([s, n]) => ({ valor: s, rotulo: n }))], desabilitado: !ufs },
-      { id: 'f-mun', rotulo: 'Município', opcoes: [{ valor: '', rotulo: 'Todos' }], desabilitado: true, dica: 'Disponível na próxima etapa' },
+      { id: 'f-mun', rotulo: 'Município', opcoes: [{ valor: '', rotulo: 'Todos os municípios' }], desabilitado: true, dica: 'Escolha um estado para filtrar por município' },
     ],
   });
   document.getElementById('f-periodo').value = String(estado.ano);
   document.getElementById('f-periodo').onchange = (e) => { estado.ano = lerPeriodo(e.target.value); atualizar(); };
-  document.getElementById('f-uf').onchange = (e) => { estado.uf = e.target.value; atualizar(); };
+  document.getElementById('f-uf').onchange = (e) => escolherUF(e.target.value);
+  document.getElementById('f-mun').onchange = (e) => escolherMunicipio(e.target.value);
 
   montarEsqueleto();
   atualizar();
@@ -159,8 +161,36 @@ function montarEsqueleto() {
   };
 }
 
-const dadosAtuais = () => (estado.uf && ufs?.ufs[estado.uf] ? ufs.ufs[estado.uf] : brasil);
-const nomeAtual = () => (estado.uf && ufs?.ufs[estado.uf] ? ufs.ufs[estado.uf].nome : 'Brasil');
+const dadosAtuais = () => (entidadeMun || (estado.uf && ufs?.ufs[estado.uf] ? ufs.ufs[estado.uf] : brasil));
+const nomeAtual = () => (entidadeMun ? `${entidadeMun.nome} · ${estado.uf}` : estado.uf && ufs?.ufs[estado.uf] ? ufs.ufs[estado.uf].nome : 'Brasil');
+
+/** Troca o estado: zera o município e refaz a lista de municípios daquele estado (ordem alfabética). */
+function escolherUF(sigla) {
+  estado.uf = sigla; estado.mun = ''; entidadeMun = null;
+  document.getElementById('f-uf').value = sigla;
+  const sel = document.getElementById('f-mun');
+  const lista = (municipios?.catalogo || []).filter((c) => c[2] === sigla).sort((a, b) => a[1].localeCompare(b[1], 'pt-BR'));
+  sel.innerHTML = `<option value="">Todos os municípios</option>${lista.map((c) => `<option value="${c[0]}">${escapar(c[1])}</option>`).join('')}`;
+  sel.disabled = !sigla || !lista.length;
+  sel.title = sel.disabled ? 'Escolha um estado para filtrar por município' : '';
+  atualizar();
+}
+
+async function escolherMunicipio(cod) {
+  estado.mun = cod; entidadeMun = null;
+  if (cod) {
+    let m = municipios.municipios.find((x) => x.c === cod);
+    if (!m) {          // município pequeno: a série está no arquivo auxiliar, baixado só agora
+      try { demais = demais || await getJSON('mercado-interno/municipios-demais.json'); } catch (e) {
+        estado.mun = ''; document.getElementById('f-mun').value = '';
+        raiz.insertAdjacentHTML('afterbegin', `<p class="erro">Não foi possível carregar os dados do município. ${escapar(e.message)}</p>`); return;
+      }
+      m = demais.municipios.find((x) => x.c === cod);
+    }
+    if (m) entidadeMun = { nome: m.n, ...entidadeMunicipio(m, municipios.anos, municipios.deflator_vbp) };
+  }
+  atualizar();
+}
 const sub = (id, texto) => { const el = document.querySelector(`#${id} [data-sub]`); if (el) el.textContent = texto; };
 
 function atualizar() {
@@ -194,6 +224,11 @@ function atualizar() {
 function atualizarAvanco(d) {
   const el = document.getElementById('avanco');
   if (!municipios) { el.innerHTML = '<div class="aviso-grafico">Dados de municípios indisponíveis.</div>'; return; }
+  if (estado.mun) {
+    el.innerHTML = '<div class="aviso-grafico">O ranking compara municípios entre si. Escolha “Todos os municípios” para vê-lo.</div>';
+    sub('c-avanco', 'Variação da produção de cada município (%) em relação ao ano anterior · segue os filtros');
+    return;
+  }
   const lista = municipios.municipios.filter((m) => !estado.uf || m.u === estado.uf);
   const res = avancouRecuou(lista, municipios.anos, estado.ano, 5, estado.uf ? 0.3 : 1);
   el.innerHTML = avancouRecuouHTML(res);
@@ -207,7 +242,7 @@ function atualizarMunicipios() {
   const m = METRICAS[estado.metricaMun];
   document.querySelectorAll('#abas-mun button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.m === estado.metricaMun)));
   mostrarAbaAtiva('abas-mun');
-  document.getElementById('sub-bolhas').textContent = `${m.rotulo} (${m.longo}) · ${nomeAtual()} · ${textoRecorte(estado.ano, brasil)}`;
+  document.getElementById('sub-bolhas').textContent = `${m.rotulo} (${m.longo}) · ${estado.uf && ufs?.ufs[estado.uf] ? ufs.ufs[estado.uf].nome : 'Brasil'} · ${textoRecorte(estado.ano, brasil)}`;
   document.getElementById('rank-un').textContent = m.longo.charAt(0).toUpperCase() + m.longo.slice(1);
   if (!municipios) {
     document.getElementById('rank').innerHTML = '<li>Dados indisponíveis.</li>';
@@ -250,7 +285,7 @@ function atualizarEstados() {
   const { classes, quebras } = quintis(valores);
   elLeg.innerHTML = legendaMapaHTML(m.cor, quebras, { decimais: m.decimais, unidade: m.unidade });
   desenharMapaUF('g-mapa-uf', { valores, classes }, { unidade: m.unidade, decimais: m.decimais, cor: m.cor, selecionado: estado.uf,
-    aoClicar: (sigla) => { if (!sigla || !ufs.ufs[sigla]) return; estado.uf = sigla; document.getElementById('f-uf').value = sigla; atualizar(); } });
+    aoClicar: (sigla) => { if (!sigla || !ufs.ufs[sigla]) return; escolherUF(sigla); } });
 }
 
 function atualizarPolos() {

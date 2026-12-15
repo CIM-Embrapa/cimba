@@ -86,3 +86,22 @@ export function opcoesPeriodo(ultimoAno) {
 
 /** Lê o valor de um <select> de período: número (ano) ou TODO. */
 export const lerPeriodo = (v) => (v === TODO ? TODO : Number(v));
+
+/**
+ * Monta, a partir da série de um município (municipios.json), um objeto no mesmo formato do Brasil/estado
+ * ({ anos, series, variacao_anual_pct, indice_base100 }), para a tela reaproveitar todos os gráficos.
+ * deflator = fatores por ano (municipios.json › deflator_vbp) para o VBP do índice em R$ do último ano.
+ */
+export function entidadeMunicipio(m, anos, deflator = null) {
+  const rend = anos.map((_, i) => rendimento(m.q[i], m.ac[i]));
+  const series = { area_destinada: m.ad, area_colhida: m.ac, produtividade: rend, quantidade_mil_t: m.q, vbp_milhoes: m.v };
+  const variacao = Object.fromEntries(Object.entries(series).map(([k, s]) =>
+    [k, s.map((v, i) => (i > 0 && v != null && s[i - 1] > 0 ? (v / s[i - 1] - 1) * 100 : null))]));
+  const vbpReal = deflator ? m.v.map((v, i) => (v != null && deflator[i] != null ? v * deflator[i] : null)) : m.v;
+  const cols = { area_destinada: m.ad, area_colhida: m.ac, produtividade: rend, quantidade: m.q, vbp: vbpReal };
+  const base = ['area_destinada', 'produtividade', 'quantidade', 'vbp'];
+  const ib = anos.findIndex((_, i) => base.every((k) => cols[k][i] > 0));
+  const indice = ib < 0 ? null : { ano_base: anos[ib], vbp_deflacionado: !!deflator, anos: anos.slice(ib),
+    ...Object.fromEntries(Object.entries(cols).map(([k, s]) => [k, s.slice(ib).map((v) => (v == null ? null : (v / s[ib]) * 100))])) };
+  return { anos, series, variacao_anual_pct: variacao, indice_base100: indice };
+}
