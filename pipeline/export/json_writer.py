@@ -7,7 +7,9 @@ def valor(v, casas=4):
     if v is None:
         return None
     v = float(v)
-    return None if (math.isnan(v) or math.isinf(v)) else round(v, casas)
+    if math.isnan(v) or math.isinf(v):
+        return None
+    return int(round(v)) if casas == 0 else round(v, casas)
 
 
 def serie(s, casas=4):

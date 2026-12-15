@@ -9,7 +9,7 @@ import json
 from . import config, referencia, demo
 from .extract import sidra as extrai_sidra
 from .transform import sidra as trata_sidra
-from .extract import malha_ufs
+from .extract import malha_ufs, bcb
 from .export import mercado_interno
 from .validate import validar
 
@@ -57,7 +57,13 @@ def main(argv=None):
     validar(dados, polos)
 
     print("4/4 Gravando JSON…")
-    mercado_interno.gerar(dados, polos, demo=args.demo)
+    deflator = None
+    if not args.demo:
+        try:
+            deflator = bcb.igpdi_anual(args.reaproveitar)       # só para o índice base 100 do VBP
+        except Exception as e:
+            print(f"[AVISO] sem IGP-DI ({e}): o índice base 100 usará o VBP nominal.")
+    mercado_interno.gerar(dados, polos, demo=args.demo, deflator=deflator)
 
     if not args.demo:
         try:

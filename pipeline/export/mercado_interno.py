@@ -22,12 +22,14 @@ def _hoje():
     return datetime.now(ZoneInfo("America/Sao_Paulo")).date().isoformat()
 
 
-def montar_json(d: pd.DataFrame, meta=None, ranking=None, ano_final=None):
-    """d = painel(...) de uma entidade. Devolve o dict do JSON, ou None se não há dados."""
+def montar_json(d: pd.DataFrame, meta=None, ranking=None, ano_final=None, deflator=None):
+    """d = painel(...) de uma entidade. Devolve o dict do JSON, ou None se não há dados.
+    deflator = Series anual (índice = ano) do IGP-DI: se vier, o VBP do índice base 100 é deflacionado
+    (R$ do último ano); sem ele o índice usa o VBP nominal (e o JSON avisa em indice_base100.vbp_deflacionado)."""
     com_dado = d[["area_colhida", "quantidade"]].dropna(how="all")
     if com_dado.empty:
         return None
-    primeiro = int(com_dado.index.min())
+    primeiro = max(int(com_dado.index.min()), config.ANO_INICIO_SITE)
     ultimo = int(ano_final or d["quantidade"].last_valid_index() or com_dado.index.max())
     cheio = d
     d = d.loc[primeiro:ultimo]
@@ -35,14 +37,23 @@ def montar_json(d: pd.DataFrame, meta=None, ranking=None, ano_final=None):
     def kpi(col):
         return {"valor": valor(cheio.at[ultimo, col]), "var_pct": valor(cheio.at[ultimo, f"{col}_var_pct"], 2)}
 
-    anos_i = list(range(ultimo - config.JANELA_INDICE, ultimo + 1))
+    # Índice base 100 = primeiro ano do site (2001) em que TODAS as séries do índice têm valor positivo.
+    # Em geral é 2001; entidades que começaram a produzir depois (alguns estados/polos) usam o primeiro ano possível.
+    base_ind = cheio[COLUNAS_INDICE].copy()
+    deflacionado = deflator is not None and ultimo in deflator.index
+    if deflacionado:      # VBP em R$ do último ano: tira o efeito da inflação, que dominaria o índice
+        base_ind["vbp"] = cheio["vbp"] * deflator.loc[ultimo] / deflator.reindex(cheio.index)
+    ano_base = next((a for a in range(config.ANO_INICIO_SITE, ultimo + 1)
+                     if a in base_ind.index and all(base_ind.at[a, c] > 0 for c in COLUNAS_INDICE)), None)
     ind = {}
-    for col in COLUNAS_INDICE:
-        s = metrics.indice_base100(cheio[col], ultimo=ultimo)
-        if s is not None:
-            ind[col] = serie(s.reindex(anos_i), 2)
-    if ind:
-        ind = {"ano_base": anos_i[0], "anos": anos_i, **ind}
+    if ano_base is not None:
+        anos_i = list(range(ano_base, ultimo + 1))
+        for col in COLUNAS_INDICE:
+            s = metrics.indice_base100(base_ind[col], janela=ultimo - ano_base, ultimo=ultimo)
+            if s is not None:
+                ind[col] = serie(s.reindex(anos_i), 2)
+        if ind:
+            ind = {"ano_base": ano_base, "vbp_deflacionado": bool(deflacionado), "anos": anos_i, **ind}
 
     out = {}
     if meta is not None:
@@ -72,6 +83,36 @@ def _ranking(muni: pd.DataFrame, cods, ano: int, n: int = 30):
             for r in m.itertuples()]
 
 
+def _municipios(muni: pd.DataFrame, polos: pd.DataFrame, ultimo: int, n_uf: int = 20):
+    """Série anual (2001–último) dos municípios, para os rankings da tela (todos os anos, todas as métricas).
+    Entram: todos os municípios de polo; os que em algum ano passaram de 1 mil t; e os `n_uf` maiores de
+    cada estado em algum ano (para o ranking dos estados pequenos). Os demais são irrelevantes para
+    rankings e deixariam o arquivo grande demais.
+    Campos: c = código IBGE, n = nome, u = UF, p = polo (slug), lon/lat; séries ad (área destinada, ha),
+    ac (área colhida, ha), q (quantidade, mil t), v (VBP, R$ milhões). O rendimento (t/ha) = q × 1000 ÷ ac."""
+    m = muni[(muni["ano"] >= config.ANO_INICIO_SITE) & (muni["ano"] <= ultimo)].copy()
+    anos = list(range(config.ANO_INICIO_SITE, ultimo + 1))
+    m["uf"] = m["codigo"].str[:2]
+    m["q"] = m["quantidade"] / 1000
+    nos_polos = set(polos["cod_municipio"])
+    mx = m.groupby("codigo")["q"].max()
+    manter = set(mx[mx >= 1].index) | nos_polos
+    com_q = m.dropna(subset=["q"])
+    for _, g in com_q.groupby(["uf", "ano"]):
+        manter |= set(g.nlargest(n_uf, "q")["codigo"])
+    m = m[m["codigo"].isin(manter)]
+    por_cod = polos.drop_duplicates("cod_municipio").set_index("cod_municipio")["slug"]
+    itens = []
+    for cod, g in m.groupby("codigo"):
+        g = g.set_index("ano").reindex(anos)
+        nome = m.loc[m["codigo"] == cod, "nome"].iloc[0]
+        itens.append({"c": cod, "n": nome, "u": SIGLA_POR_CODIGO.get(cod[:2]), "p": por_cod.get(cod),
+                      "ad": serie(g["area_destinada"], 0), "ac": serie(g["area_colhida"], 0),
+                      "q": serie(g["q"], 3), "v": serie(g["vbp"] / 1000, 3)})
+    itens.sort(key=lambda i: (i["u"] or "", i["n"]))
+    return anos, itens
+
+
 def _classes(valores: dict):
     """Cinco classes por quintis dos valores positivos. Devolve (classes por UF, quebras)."""
     pos = np.array([v for v in valores.values() if v is not None and v > 0], dtype=float)
@@ -83,7 +124,7 @@ def _classes(valores: dict):
     return cls, quebras
 
 
-def _gerar_uf(uf: pd.DataFrame, ultimo: int, meta_base: dict, flag: dict):
+def _gerar_uf(uf: pd.DataFrame, ultimo: int, meta_base: dict, flag: dict, deflator=None):
     """uf.json: o mesmo conjunto de séries do Brasil para cada estado + valores/classes do mapa."""
     if uf is None or uf.empty:
         return None
@@ -94,7 +135,7 @@ def _gerar_uf(uf: pd.DataFrame, ultimo: int, meta_base: dict, flag: dict):
             continue
         sigla, nome = sigla_nome
         p = metrics.painel(g[["ano"] + metrics.BASE], ate=ultimo)
-        j = montar_json(p, ano_final=ultimo)
+        j = montar_json(p, ano_final=ultimo, deflator=deflator)
         if j is None:
             continue
         ufs[sigla] = {"nome": nome, "codigo": str(cod), **j}
@@ -127,7 +168,7 @@ def _top_municipios(muni: pd.DataFrame, polos: pd.DataFrame, coords: dict, n: in
     return ano, itens
 
 
-def gerar(dados: dict, polos: pd.DataFrame, demo: bool = False, saida=None):
+def gerar(dados: dict, polos: pd.DataFrame, demo: bool = False, saida=None, deflator=None):
     saida = saida or config.OUT
     flag = {"demo": True} if demo else {}
     datasets = []
@@ -138,14 +179,14 @@ def gerar(dados: dict, polos: pd.DataFrame, demo: bool = False, saida=None):
 
     # Brasil
     br = metrics.painel(dados["br"][["ano"] + metrics.BASE])
-    j = montar_json(br, {"id": "mi-brasil", "titulo": "Brasil", **flag})
+    j = montar_json(br, {"id": "mi-brasil", "titulo": "Brasil", **flag}, deflator=deflator)
     ultimo_br = j["meta"]["ultimo_ano"]
     gravar(saida / "mercado-interno" / "brasil.json", j)
     registrar("mi-brasil", "mercado-interno/brasil.json", ultimo_br)
 
     # Estados
     j_uf = _gerar_uf(dados.get("uf"), ultimo_br, {"fonte": FONTE, "periodicidade": "anual",
-                                                  "atualizado_em": _hoje()}, flag)
+                                                  "atualizado_em": _hoje()}, flag, deflator=deflator)
     if j_uf:
         gravar(saida / "mercado-interno" / "uf.json", j_uf)
         registrar("mi-uf", "mercado-interno/uf.json", ultimo_br)
@@ -166,7 +207,7 @@ def gerar(dados: dict, polos: pd.DataFrame, demo: bool = False, saida=None):
             print(f"[AVISO] polo sem produção informada: {nome}")
             continue
         jp = montar_json(p, {"id": f"mi-polo-{slug}", "titulo": nome, "n_municipios": len(cods), **flag},
-                         ranking=_ranking(muni, cods, int(ultimo)))
+                         ranking=_ranking(muni, cods, int(ultimo)), deflator=deflator)
         caminho = f"mercado-interno/polos/{slug}.json"
         gravar(saida / caminho, jp)
         catalogo.append({"slug": slug, "nome": nome,
@@ -198,6 +239,24 @@ def gerar(dados: dict, polos: pd.DataFrame, demo: bool = False, saida=None):
             coords = geo.centroides(list(topo["codigo"]))
         else:
             coords = {}
+    # Séries anuais dos municípios (rankings por ano, ganhos e perdas de participação, municípios dos polos)
+    anos_m, mun_itens = _municipios(muni, polos, ultimo_br)
+    topo_ids = set()
+    for k in ("q", "ac", "ad", "v"):                       # quem pode aparecer num ranking "Principais municípios"
+        for i, _ in enumerate(anos_m):
+            col = sorted((it for it in mun_itens if it[k][i] is not None), key=lambda it: -it[k][i])[:15]
+            topo_ids |= {it["c"] for it in col}
+    coords_m = geo.centroides(sorted(topo_ids))
+    for it in mun_itens:
+        ll = coords_m.get(it["c"])
+        it["lon"], it["lat"] = (ll if ll else (None, None))
+    gravar(saida / "mercado-interno" / "municipios.json", {
+        "meta": {"id": "mi-municipios", "titulo": "Municípios produtores", "fonte": FONTE,
+                 "periodicidade": "anual", "ultimo_ano": ultimo_br, "atualizado_em": _hoje(), **flag},
+        "unidades": {"ad": "ha", "ac": "ha", "q": "mil t", "v": "R$ milhões (valores nominais)"},
+        "anos": anos_m, "municipios": mun_itens})
+    registrar("mi-municipios", "mercado-interno/municipios.json", ultimo_br)
+
     ano_m, itens = _top_municipios(muni, polos, coords)
     if itens:
         gravar(saida / "mercado-interno" / "top-municipios.json", {

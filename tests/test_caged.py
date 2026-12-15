@@ -38,6 +38,7 @@ def test_agregar_saldo_salario_e_perfil():
     p = d["brasil"]["sexo_raca"][2025]
     assert p["sexo"] == [2, 1] and p["sem_raca"] == 1
     assert p["homens"][0] == 1 and p["mulheres"][1] == 1    # parda (homem) e branca (mulher)
-    assert d["brasil"]["escolaridade"][2025][-1] == 1         # superior completo
+    assert d["brasil"]["escolaridade"][2025][-2] == 1         # superior completo (só graduação)
+    assert d["brasil"]["escolaridade"][2025][-1] == 0         # pós-graduação (mestrado, doutorado e pós)
     assert d["brasil"]["idade"][2025][0] == 1                 # até 19
     validar_caged(d)

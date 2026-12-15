@@ -26,8 +26,13 @@ def gerar(dados: dict, saida=None) -> list:
             "salario_criterio": f"admissões não intermitentes com salário entre {config.CAGED_SALARIO_MIN_SM:g} e "
                                 f"{config.CAGED_SALARIO_MAX_SM:g} salários mínimos"}
     arq = saida / "mercado-trabalho" / "caged.json"
+    # catálogo dos municípios no arquivo principal (filtro da tela); os blocos completos ficam em outro arquivo,
+    # que a tela só baixa quando alguém escolhe um município
+    meta["municipios"] = dados.get("lista_municipios", [])
     gravar(arq, {"meta": meta, "anos": dados["anos"], "brasil": dados["brasil"], "ufs": dados["ufs"]})
+    arq_mun = saida / "mercado-trabalho" / "caged-municipios.json"
+    gravar(arq_mun, {"meta": {"id": "mt-caged-municipios", "fonte": FONTE}, "municipios": dados.get("municipios", {})})
     entradas = [{"id": "mt-caged", "caminho": "mercado-trabalho/caged.json", "fonte": FONTE,
                  "periodicidade": "mensal", "ultimo_ano": dados["ultimo_ano"], "ultimo_mes": dados["ultimo_mes"]}]
     manifest.atualizar("mt-", entradas, demo=False, saida=saida)
-    return [arq]
+    return [arq, arq_mun]

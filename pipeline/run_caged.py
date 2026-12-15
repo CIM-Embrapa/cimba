@@ -9,6 +9,7 @@ arquivos novos (~50 MB por mês). Precisa do 7-Zip instalado (no Linux, p7zip-fu
 """
 import argparse
 from pathlib import Path
+from . import referencia
 from .extract import caged as extrai, bcb
 from .transform import caged as trata
 from .export import mercado_trabalho
@@ -38,7 +39,14 @@ def main(argv=None):
     print(f"  {len(df)} movimentações")
 
     print("2/4 IGP-DI e agregados…")
-    dados = trata.agregar(df, bcb.igpdi(args.reaproveitar))
+    nomes = None
+    if "município" in df.columns:
+        try:
+            ibge = referencia.baixar_municipios_ibge()
+            nomes = {str(r.cod_municipio)[:6]: (r.nome, r.uf) for r in ibge.itertuples()}
+        except Exception as e:
+            print(f"[AVISO] sem a lista de municípios do IBGE ({e}): os nomes dos municípios ficam como código.")
+    dados = trata.agregar(df, bcb.igpdi(args.reaproveitar), nomes)
 
     print("3/4 Validação…")
     validar_caged(dados)

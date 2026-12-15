@@ -20,6 +20,8 @@ SIDRA_VARIAVEIS = {
     "215": "vbp",               # Valor da produção (mil R$, nominal)
 }
 ANO_INICIO = 1974
+# O SITE publica a série a partir deste ano (a PAM só tem quantidade comparável desde 2001; ver abaixo).
+ANO_INICIO_SITE = 2001
 # Anos anteriores a estes NÃO são comparáveis e viram "ausente" (ver planilha de referências):
 #  - quantidade: até 2000 a PAM media banana em MIL CACHOS (a API rotula como toneladas);
 #    em toneladas só a partir de 2001 (o salto de ~0,57 mi para ~6,2 mi em 2001 é a troca de unidade).
@@ -92,3 +94,5 @@ CAGED_SALARIO_MIN_SM, CAGED_SALARIO_MAX_SM = 0.3, 150
 SALARIO_MINIMO = {2020: 1045, 2021: 1100, 2022: 1212, 2023: 1320, 2024: 1412, 2025: 1518, 2026: 1621}
 # IGP-DI (FGV), variação % mensal, série 190 do SGS/Banco Central — usado para deflacionar salários
 IGPDI_SGS = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.190/dados?formato=json&dataInicial=01/01/2019"
+# Mesma série, desde 2000: deflaciona o VBP no índice base 100 do Mercado Interno (média anual do IGP-DI)
+IGPDI_SGS_LONGO = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.190/dados?formato=json&dataInicial=01/01/2000"

@@ -7,6 +7,25 @@ from .. import config
 HEADERS = {"User-Agent": "CIMBA/0.1 (Embrapa Mandioca e Fruticultura)"}
 
 
+def igpdi_anual(reaproveitar: bool = False) -> pd.Series:
+    """Número-índice médio do IGP-DI por ano (índice AAAA), desde 2000. Usado para deflacionar o VBP (valores nominais)."""
+    cache = config.RAW / "sidra" / "igpdi.json"
+    if reaproveitar and cache.exists():
+        lista = json.loads(cache.read_text(encoding="utf-8"))
+    else:
+        r = requests.get(config.IGPDI_SGS_LONGO, headers=HEADERS, timeout=120)
+        r.raise_for_status()
+        lista = r.json()
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        cache.write_text(json.dumps(lista), encoding="utf-8")
+    df = pd.DataFrame(lista)
+    data = pd.to_datetime(df["data"], format="%d/%m/%Y")
+    indice = (1 + pd.to_numeric(df["valor"]) / 100).cumprod()
+    anual = pd.Series(indice.values, index=data.dt.year.values).groupby(level=0).mean()
+    cheios = pd.Series(data.dt.year.values).value_counts()
+    return anual[[a for a in anual.index if cheios.get(a, 0) >= 12 or a == anual.index.max()]]   # ano parcial só se for o último
+
+
 def igpdi(reaproveitar: bool = False) -> pd.Series:
     """Número-índice do IGP-DI (encadeando as variações mensais), indexado por AAAAMM (int)."""
     cache = config.RAW / "caged" / "igpdi.json"

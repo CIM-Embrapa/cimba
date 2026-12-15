@@ -19,7 +19,7 @@ FAIXAS_IDADE = [("até 19", 0, 19), ("20–24", 20, 24), ("25–29", 25, 29), ("
                 ("65+", 65, 200)]
 ESCOLARIDADE = [("Analfabeto", [1]), ("Fundamental incompleto", [2, 3, 4]), ("Fundamental completo", [5]),
                 ("Médio incompleto", [6]), ("Médio completo", [7]), ("Superior incompleto", [8]),
-                ("Superior completo", [9, 10, 11, 80])]
+                ("Superior completo", [9]), ("Pós-graduação", [10, 11, 80])]    # 10 mestrado, 11 doutorado, 80 pós-graduação
 RACAS = [("Parda", 3), ("Branca", 1), ("Preta", 2), ("Indígena", 5), ("Amarela", 4)]   # ordem do protótipo
 SEXOS = [("homens", 1), ("mulheres", 3)]
 
@@ -78,7 +78,9 @@ def _perfil(df: pd.DataFrame, anos: list) -> dict:
     return {"idade": idade, "escolaridade": escol, "sexo_raca": sexo_raca}
 
 
-def agregar(df: pd.DataFrame, igpdi: pd.Series) -> dict:
+def agregar(df: pd.DataFrame, igpdi: pd.Series, nomes_municipios: dict | None = None) -> dict:
+    """nomes_municipios = {código IBGE de 6 dígitos: (nome, UF)} (opcional). Com ele, `municipios` traz o mesmo bloco
+    de cada município (e `lista_municipios` o catálogo para o filtro da tela)."""
     df, ultimo = preparar(df, igpdi)
     ano0 = config.CAGED_ANO_INICIAL
     anos = list(range(ano0, ultimo // 100 + 1))
@@ -87,6 +89,16 @@ def agregar(df: pd.DataFrame, igpdi: pd.Series) -> dict:
     for sigla, d in df.groupby("sigla"):
         nome = next(n for s, n in UFS.values() if s == sigla)
         ufs[sigla] = {"nome": nome, **bloco(d)}
+    municipios, lista = {}, []
+    if "município" in df.columns:
+        for cod, d in df.dropna(subset=["município"]).groupby("município"):
+            cod6 = str(int(cod)).zfill(6)
+            if cod6.endswith("9999"):          # 999999 etc.: município ignorado no CAGED (fica só no total do estado)
+                continue
+            nome, uf = (nomes_municipios or {}).get(cod6, (f"Município {cod6}", d["sigla"].dropna().iloc[0] if d["sigla"].notna().any() else None))
+            municipios[cod6] = {"nome": nome, "uf": uf, **bloco(d)}
+            lista.append({"c": cod6, "n": nome, "u": uf})
+        lista.sort(key=lambda m: (m["u"] or "", m["n"]))
     base = int(igpdi.index.max())
     return {"anos": anos, "primeiro_ano": ano0, "ultimo_ano": ultimo // 100, "ultimo_mes": ultimo % 100,
-            "base_deflator": base, "brasil": bloco(df), "ufs": ufs}
+            "base_deflator": base, "brasil": bloco(df), "ufs": ufs, "municipios": municipios, "lista_municipios": lista}

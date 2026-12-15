@@ -85,6 +85,16 @@ def _desempenho(com: pd.DataFrame, ano: int, coluna: str) -> list:
     return out
 
 
+def _comercio_do_ano(com: pd.DataFrame, ano: int) -> dict:
+    """Blocos do comércio mundial de um ano (rosca de exportadores/importadores e desempenho contra o ano anterior)."""
+    return {
+        "exportadores": {"volume": _fatias(com, ano, "exp_t"), "valor": _fatias(com, ano, "exp_usd_mil")},
+        "importadores": {"volume": _fatias(com, ano, "imp_t"), "valor": _fatias(com, ano, "imp_usd_mil")},
+        "desempenho_exportacao": {"volume": _desempenho(com, ano, "exp_t"), "valor": _desempenho(com, ano, "exp_usd_mil")},
+        "desempenho_importacao": {"volume": _desempenho(com, ano, "imp_t"), "valor": _desempenho(com, ano, "imp_usd_mil")},
+    }
+
+
 def montar_mundo(prod: pd.DataFrame, com: pd.DataFrame, fonte_atualizada: dict, demo: bool = False) -> dict:
     """prod/com: tabelas largas do FAOSTAT já com a coluna 'nome' (português)."""
     mundo_p = prod[prod["cod_fao"] == config.FAOSTAT_MUNDO].dropna(subset=["producao"])
@@ -92,6 +102,7 @@ def montar_mundo(prod: pd.DataFrame, com: pd.DataFrame, fonte_atualizada: dict, 
     mundo_c = com[com["cod_fao"] == config.FAOSTAT_MUNDO].dropna(subset=["exp_t"])
     ano_c = int(mundo_c["ano"].max())
     anos = list(range(int(mundo_p["ano"].min()), ano_p + 1))
+    anos_c = list(range(int(mundo_c["ano"].min()), ano_c + 1))     # anos com comércio (filtro de ano da tela)
 
     return {
         "meta": {"id": "me-mundo", "titulo": "Mercado Externo · Mundo", "fonte": FONTE, "periodicidade": "anual",
@@ -108,12 +119,10 @@ def montar_mundo(prod: pd.DataFrame, com: pd.DataFrame, fonte_atualizada: dict, 
         },
         "comercio": {
             "ano": ano_c,
-            "exportadores": {"volume": _fatias(com, ano_c, "exp_t"), "valor": _fatias(com, ano_c, "exp_usd_mil")},
-            "importadores": {"volume": _fatias(com, ano_c, "imp_t"), "valor": _fatias(com, ano_c, "imp_usd_mil")},
-            "desempenho_exportacao": {"volume": _desempenho(com, ano_c, "exp_t"),
-                                      "valor": _desempenho(com, ano_c, "exp_usd_mil")},
-            "desempenho_importacao": {"volume": _desempenho(com, ano_c, "imp_t"),
-                                      "valor": _desempenho(com, ano_c, "imp_usd_mil")},
+            # o mais recente também fica na raiz (compatibilidade); a tela usa "por_ano" (filtro de ano)
+            **_comercio_do_ano(com, ano_c),
+            "anos": anos_c,
+            "por_ano": {str(a): _comercio_do_ano(com, a) for a in anos_c},
         },
     }
 
