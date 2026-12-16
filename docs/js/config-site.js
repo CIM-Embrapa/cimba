@@ -7,7 +7,7 @@ export const MENU = [
   { id: 'mercado-interno', rotulo: 'Mercado Interno', href: 'mercado-interno.html' },
   { id: 'mercado-externo', rotulo: 'Mercado Externo', href: 'exportacoes.html' },
   { id: 'mercado-trabalho', rotulo: 'Mercado de Trabalho', href: 'mercado-trabalho.html' },
-  { id: 'cotacao', rotulo: 'Cotação', href: 'em-construcao.html?secao=Cota%C3%A7%C3%A3o' },
+  { id: 'cotacao', rotulo: 'Cotação', href: 'cotacao.html' },
   { id: 'mapa', rotulo: 'Mapa da Banana', href: 'em-construcao.html?secao=Mapa%20da%20Banana' },
   { id: 'sobre', rotulo: 'Sobre', href: 'sobre.html' },
   { id: 'explorar', rotulo: 'Explorar', href: 'explorar.html' },
@@ -19,6 +19,14 @@ export const SUBNAV_MERCADO_EXTERNO = [
   { slug: 'importacoes', nome: 'Importações Brasileiras', href: 'importacoes.html' },
   { slug: 'mundo', nome: 'Mundo', href: 'mercado-externo.html' },
 ];
+
+// Submenu da Cotação: as variedades cotadas pelo CEPEA. slug = chave em data/cotacao/cepea.json
+export const VARIEDADES_BANANA = [
+  ['nanica', 'Banana Nanica', 'Banana Nanica'],
+  ['prata-ana', 'Banana Prata-anã', 'Banana Prata-anã'],
+  ['prata-litoral', 'Banana Prata litoral', 'Banana Prata litoral'],
+  ['pacova', 'Banana-da-terra | Pacovã', 'Banana Pacovã'],
+].map(([slug, nome, titulo]) => ({ slug, nome, titulo, href: `cotacao.html?banana=${slug}` }));
 
 // Polos do protótipo (a ordem é a do submenu). slug = nome do arquivo em data/mercado-interno/polos/
 export const POLOS = [

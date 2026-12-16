@@ -10,7 +10,7 @@ const EIXOS = [
   ['01', 'Mercado Interno', 'Área, rendimento, quantidade produzida e valor da produção por região.', 'mercado-interno.html'],
   ['02', 'Mercado Externo', 'Exportações, importações e o cenário mundial da banana.', 'exportacoes.html'],
   ['03', 'Mercado de Trabalho', 'Empregos e salários na cadeia produtiva.', 'mercado-trabalho.html'],
-  ['04', 'Cotação', 'Preços ao produtor, deflacionados, e custos de produção.', 'em-construcao.html?secao=Cota%C3%A7%C3%A3o'],
+  ['04', 'Cotação', 'Preços ao produtor e no atacado, variação semanal, inflação e sazonalidade.', 'cotacao.html'],
 ];
 
 // Notícias: um objeto por notícia, todas com os mesmos campos. A lista é ordenada da mais recente para a mais antiga

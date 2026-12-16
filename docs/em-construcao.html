@@ -20,10 +20,9 @@ import { escapar } from './js/formatadores.js';
 const EXPLICACOES = {
   'Notícias': 'Aqui você encontrará notícias, manchetes e conteúdos recomendados sobre a bananicultura em um só lugar.',
   'Mapa da Banana': 'Aqui você visualizará onde estão as regiões, os biomas, os polos e os principais municípios que produzem banana no Brasil.',
-  'Cotação': 'Aqui você acompanhará os preços ao produtor, deflacionados, e os custos de produção da banana.',
 };
 const secao = new URLSearchParams(location.search).get('secao') || 'Esta seção';
-const ativo = { 'Mapa da Banana': 'mapa', 'Cotação': 'cotacao' }[secao] || '';
+const ativo = { 'Mapa da Banana': 'mapa' }[secao] || '';
 montarNavbar(ativo);
 document.title = `${secao} · Em breve · CIMBA`;
 document.getElementById('conteudo').innerHTML =

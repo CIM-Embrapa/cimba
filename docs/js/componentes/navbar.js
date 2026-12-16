@@ -1,10 +1,11 @@
-import { MENU, NOME_COMPLETO, POLOS, SUBNAV_MERCADO_EXTERNO } from '../config-site.js';
+import { MENU, NOME_COMPLETO, POLOS, SUBNAV_MERCADO_EXTERNO, VARIEDADES_BANANA } from '../config-site.js';
 
 // Subitens mostrados só no menu mobile ("Mobile · Menu aberto" no Figma).
 const SUBITENS = {
   'mercado-interno': [{ nome: 'Brasil', href: 'mercado-interno.html' },
     ...POLOS.map((p) => ({ nome: p.nome, href: `mercado-interno.html?polo=${p.slug}` }))],
   'mercado-externo': SUBNAV_MERCADO_EXTERNO.map(({ nome, href }) => ({ nome, href })),
+  cotacao: VARIEDADES_BANANA.map(({ nome, href }) => ({ nome, href })),
 };
 
 const SETA = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>';
@@ -13,6 +14,7 @@ const SETA = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"
 function paginaAtual() {
   const arquivo = location.pathname.split('/').pop() || 'index.html';
   const polo = new URLSearchParams(location.search).get('polo');
+  if (arquivo === 'cotacao.html') return VARIEDADES_BANANA.find((v) => location.search.includes(`banana=${v.slug}`))?.href || VARIEDADES_BANANA[0].href;
   return polo ? `${arquivo}?polo=${polo}` : arquivo;
 }
 
