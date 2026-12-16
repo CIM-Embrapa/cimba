@@ -34,6 +34,7 @@ document.getElementById('conteudo').innerHTML = `
         <tr><td>FAOSTAT · FAO/ONU</td><td>Produção (QCL) e comércio (TCL) mundiais de banana</td><td>Mercado Externo</td></tr>
         <tr><td>Novo CAGED · MTE/PDET (microdados)</td><td>Admissões, desligamentos, salários e perfil dos trabalhadores, CNAE 0133-4/02 (cultivo de banana)</td><td>Mercado de Trabalho</td></tr>
         <tr><td>HF Brasil/Cepea · preços médios da banana</td><td>Preços semanais por variedade e local, ao produtor e no atacado</td><td>Cotação</td></tr>
+        <tr><td>Conab · série histórica de custos de produção da banana</td><td>Custo operacional por safra, em municípios acompanhados pela Conab (agricultura familiar)</td><td>Cotação</td></tr>
         <tr><td>IGP-DI · FGV (série 190 do SGS/Banco Central)</td><td>Deflator dos salários de admissão e dos preços da banana</td><td>Mercado de Trabalho e Cotação</td></tr>
       </tbody></table></div>
     <p><b>Dados reprocessados pelo CIMBA.</b> Os números publicados aqui partem dessas fontes oficiais, mas passam por limpeza, agregação (por polo, estado e Brasil) e cálculo de variações, rendimento e índices. Por isso podem diferir, em recortes e arredondamentos, dos valores originais.</p>
@@ -54,6 +55,7 @@ document.getElementById('conteudo').innerHTML = `
         <tr><td>Volume exportado / importado</td><td>t (toneladas) ou mil t</td><td>Peso líquido, convertido de quilogramas</td></tr>
         <tr><td>Preço médio</td><td>US$ por tonelada (US$/t)</td><td>Valor FOB ÷ volume</td></tr>
         <tr><td>Preço da banana (Cotação)</td><td>R$ por quilo (R$/kg)</td><td>Cotações por caixa (atacado e, ao produtor, antes da cotação por quilo) são divididas pelo peso da caixa, 20 ou 22 kg. Cotações por cento (100 frutos) não são convertidas</td></tr>
+        <tr><td>Custo operacional de produção</td><td>R$ por hectare (R$/ha), valores nominais</td><td>Custo variável (custeio, outras despesas e juros) mais custo fixo (depreciações e outros)</td></tr>
         <tr><td>Preço deflacionado</td><td>R$/kg, em valores do último mês do IGP-DI</td><td>Preço corrigido pela inflação</td></tr>
         <tr><td>Variação semanal</td><td>% (porcentagem)</td><td>Comparação com a semana anterior</td></tr>
         <tr><td>Fator de sazonalidade</td><td>índice (1 = média do ano)</td><td>Ex.: 1,10 indica preço 10% acima da média do ano</td></tr>

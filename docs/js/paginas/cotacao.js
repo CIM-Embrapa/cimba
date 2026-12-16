@@ -9,15 +9,20 @@ import { VARIEDADES_BANANA, fonteCIMBA } from '../config-site.js';
 import { nf, pct, dataBR, escapar } from '../formatadores.js';
 import { MESES, mesCurto, desenharTipologias, desenharEnvelope, desenharVariacao, desenharMedia, desenharSazonalidade }
   from '../charts/cotacao.js';
+import { desenharSerie } from '../charts/serie-area.js';
 
 const SEMANAS = 26;
 const TODOS = 'todos';
 const FONTE = fonteCIMBA('HF Brasil/Cepea');
-const UNIDADES = `<p class="dica-centro"><b>Unidades de medida:</b> preços em reais por quilo (R$/kg) · variação e inflação em porcentagem (%) · fator de sazonalidade é um índice (1 = média do ano). <a href="sobre.html">Ver conversões</a></p>`;
+const UNIDADES = `<p class="dica-centro"><b>Unidades de medida:</b> preços em reais por quilo (R$/kg) · custos de produção em reais por hectare (R$/ha) · variação e inflação em porcentagem (%) · fator de sazonalidade é um índice (1 = média do ano). <a href="sobre.html">Ver conversões</a></p>`;
 const raiz = document.getElementById('conteudo');
 const parametro = new URLSearchParams(location.search).get('banana');
 const banana = VARIEDADES_BANANA.find((v) => v.slug === parametro) || VARIEDADES_BANANA[0];
-const estado = { fonte: 'cepea', periodo: TODOS, local: TODOS, serie: 'real' };
+// Local de custos (Conab) que abre em cada página, pela variedade mais próxima
+const CUSTO_PADRAO = { nanica: 'sc-corupa-caturra', 'prata-ana': 'ba-bom-jesus-da-lapa-prata',
+  'prata-litoral': 'sc-jacinto-machado-prata', pacova: 'ba-bom-jesus-da-lapa-terra' };
+const estado = { fonte: 'cepea', periodo: TODOS, local: TODOS, serie: 'real', custo: CUSTO_PADRAO[banana.slug] };
+let custos = null;
 let dados = null; let manifest = null; let produto = null;
 
 montarNavbar('cotacao');
@@ -26,7 +31,8 @@ montarRodape();
 
 async function iniciar() {
   try {
-    [manifest, dados] = await Promise.all([getJSON('manifest.json'), getJSON('cotacao/cepea.json')]);
+    [manifest, dados, custos] = await Promise.all([getJSON('manifest.json'), getJSON('cotacao/cepea.json'),
+      getJSON('cotacao/custos.json')]);
   } catch (e) {
     raiz.innerHTML = `<p class="erro">Não foi possível carregar os dados. ${escapar(e.message)}</p>`;
     return;
@@ -105,7 +111,9 @@ function desenharConteudo() {
       montarAnalises(tipologias, bloco, periodo);
     }
   }
+  raiz.insertAdjacentHTML('beforeend', cartaoCustos() + UNIDADES);
   desenharTipologias('g-tipologias', dados.tipologias.meses, dados.tipologias.series);
+  ligarCustos();
   if (bloco?.periodos[estado.periodo]) desenharAnalises(bloco, bloco.periodos[estado.periodo]);
 }
 
@@ -135,11 +143,32 @@ function montarAnalises(tipologias, bloco, periodo) {
       ${cartao({ titulo: 'Sazonalidade', subtitulo: `Fator sazonal mensal (1 = média anual), preços deflacionados, ${intervalo(anosSaz)}`,
         corpo: caixaGrafico('g-sazonalidade'), fonte: FONTE })}
     </div>
-    <section class="cartao">
-      <h2>Custos de produção</h2><p class="subtitulo">Reais por hectare, por safra</p>
-      <div class="vazio">${emBreve('Os custos de produção levantados pela Conab serão publicados nas próximas etapas.')}</div>
-    </section>
-    ${UNIDADES}`;
+    `;
+}
+
+/** Custos de produção (Conab): tem o próprio seletor de local e não depende dos filtros do CEPEA. */
+function cartaoCustos() {
+  const opcoes = custos.locais.map((l) => `<option value="${l.id}"${l.id === estado.custo ? ' selected' : ''}>${escapar(`${l.uf} - ${l.municipio} (${l.variedade})`)}</option>`);
+  return `<section class="cartao">
+    <div class="cartao-topo">
+      <div><h2>Custos de produção</h2><p class="subtitulo">Custo operacional em reais por hectare (R$/ha), por safra, valores nominais</p></div>
+      <div class="filtro"><label for="f-custo">Local e variedade (Conab)</label><select id="f-custo">${opcoes.join('')}</select></div>
+    </div>
+    ${caixaGrafico('g-custos')}
+    <p class="fonte">${escapar(fonteCIMBA('Conab'))} <span id="nota-custos"></span></p>
+  </section>`;
+}
+
+function ligarCustos() {
+  const desenhar = () => {
+    const local = custos.locais.find((l) => l.id === estado.custo) || custos.locais[0];
+    desenharSerie('g-custos', local.anos.map((a) => String(a.ano)), local.anos.map((a) => a.operacional),
+      { unidade: 'R$/ha', cor: '#e0a800' });
+    document.getElementById('nota-custos').textContent = local.anos.filter((a) => a.etapa)
+      .map((a) => `Atenção: ${a.ano} é o custo de ${a.etapa} do bananal e não se compara aos anos de produção.`).join(' ');
+  };
+  document.getElementById('f-custo').onchange = (e) => { estado.custo = e.target.value; desenhar(); };
+  desenhar();
 }
 
 function kpisHTML(bloco) {
