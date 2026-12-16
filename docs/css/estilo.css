@@ -180,6 +180,9 @@ a{color:inherit}
 .zoom{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:6px;z-index:2}
 .zoom button{width:32px;height:32px;border:1px solid var(--n200);background:#fff;border-radius:6px;font-size:18px;line-height:1;cursor:pointer;color:var(--ink)}
 .zoom button:hover{background:var(--n100)}
+/* "mão" de arrastar o mapa; !important porque o ECharts define o cursor no próprio elemento */
+.grafico.arrastavel,.grafico.arrastavel *{cursor:grab !important}
+.grafico.arrastavel:active,.grafico.arrastavel:active *{cursor:grabbing !important}
 .mapa-rotulo{position:absolute;left:14px;bottom:10px;font-size:12px;color:var(--n600);z-index:2}
 .legenda-polos{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:12px;color:var(--ink);align-items:center}
 .legenda-polos span i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}

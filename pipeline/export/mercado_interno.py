@@ -248,12 +248,8 @@ def gerar(dados: dict, polos: pd.DataFrame, demo: bool = False, saida=None, defl
             coords = {}
     # Séries anuais dos municípios (rankings por ano, ganhos e perdas de participação, municípios dos polos)
     anos_m, mun_itens, mun_demais, catalogo = _municipios(muni, polos, ultimo_br)
-    topo_ids = set()
-    for k in ("q", "ac", "ad", "v"):                       # quem pode aparecer num ranking "Principais municípios"
-        for i, _ in enumerate(anos_m):
-            col = sorted((it for it in mun_itens if it[k][i] is not None), key=lambda it: -it[k][i])[:15]
-            topo_ids |= {it["c"] for it in col}
-    coords_m = geo.centroides(sorted(topo_ids))
+    # Todos precisam de coordenada: o ranking muda com ano, estado e métrica (inclusive rendimento)
+    coords_m = geo.centroides([it["c"] for it in mun_itens])
     for it in mun_itens:
         ll = coords_m.get(it["c"])
         it["lon"], it["lat"] = (ll if ll else (None, None))

@@ -40,9 +40,11 @@ export function desenharBolhas({ idMapa, idRanking, idLegenda, municipios, malha
   // No celular o mapa não captura o toque (senão a página não rola); arrastar só depois de aproximar com +.
   const celular = matchMedia('(max-width: 640px)').matches;
   const roam = () => (!celular ? true : zoom > 1 ? 'move' : false);
+  const cursor = () => document.getElementById(idMapa).classList.toggle('arrastavel', !!roam());
+  cursor();
   g.setOption({
     animation: false,
-    tooltip: { trigger: 'item', formatter: (p) => `${escapar(p.data.nome)}${p.data.uf ? ` · ${p.data.uf}` : ''}<br><b>${nf(p.data.valor, decimais)} ${unidade}</b>` },
+    tooltip: { trigger: 'item', formatter: (p) => (p.data ? `${escapar(p.data.nome)}${p.data.uf ? ` · ${p.data.uf}` : ''}<br><b>${nf(p.data.valor, decimais)} ${unidade}</b>` : '') },
     geo: { map: 'br-uf', roam: roam(), zoom, layoutCenter: ['50%', '52%'], layoutSize: '96%', aspectScale: 1,
       itemStyle: { areaColor: '#f4faf8', borderColor: '#00773d', borderWidth: 0.5 }, emphasis: { disabled: true }, silent: false },
     series: [{
@@ -58,8 +60,10 @@ export function desenharBolhas({ idMapa, idRanking, idLegenda, municipios, malha
 
   const botoes = document.querySelectorAll(`[data-zoom-alvo="${idMapa}"]`);
   botoes.forEach((b) => { b.onclick = () => {
-    zoom = Math.min(8, Math.max(1, zoom * (b.dataset.zoom === '+' ? 1.5 : 1 / 1.5)));
-    g.setOption({ geo: { zoom, roam: roam() } });
+    const voltar = b.dataset.zoom === '0';
+    zoom = voltar ? 1 : Math.min(8, Math.max(1, zoom * (b.dataset.zoom === '+' ? 1.5 : 1 / 1.5)));
+    g.setOption({ geo: { zoom, roam: roam(), ...(voltar && { center: null }) } });
+    cursor();
   }; });
   g.off('georoam');
   g.on('georoam', () => { zoom = g.getOption().geo[0].zoom; });

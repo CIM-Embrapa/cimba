@@ -113,12 +113,14 @@ function montarEsqueleto() {
       <div class="bolhas" data-vista="ranking">
         <div class="bolhas-mapa"><div class="mapa-wrap">
           <div class="zoom"><button type="button" data-zoom="+" data-zoom-alvo="g-bolhas" aria-label="Aproximar">+</button>
-            <button type="button" data-zoom="-" data-zoom-alvo="g-bolhas" aria-label="Afastar">−</button></div>
+            <button type="button" data-zoom="-" data-zoom-alvo="g-bolhas" aria-label="Afastar">−</button>
+            <button type="button" data-zoom="0" data-zoom-alvo="g-bolhas" aria-label="Recentralizar o mapa" title="Recentralizar o mapa">⟲</button></div>
           ${caixaGrafico('g-bolhas')}</div>
           <div class="legenda-polos" id="leg-bolhas"></div></div>
         <div class="ranking"><h3>Ranking de municípios</h3><p id="rank-un"></p><ol id="rank"></ol>
           <button type="button" class="ver-mais so-mobile" id="rank-mais" hidden></button></div>
       </div>
+      <p class="fonte"><b>Quem entra no ranking:</b> municípios que já produziram ao menos 1 mil toneladas em algum ano desde 2001, que estiveram entre os 20 maiores produtores do seu estado em algum ano ou que integram um polo monitorado. Pequenos produtores fora desses critérios não aparecem, mesmo com rendimento alto; seus dados podem ser consultados pelo filtro Município.</p>
       <p class="fonte">${escapar(fonte)}</p>
     </section>
 

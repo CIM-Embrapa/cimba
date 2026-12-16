@@ -3,7 +3,7 @@ import pandas as pd
 import requests
 from . import config
 
-URL = "https://servicodados.ibge.gov.br/api/v3/malhas/municipios/{cod}/metadados"
+URL = "https://servicodados.ibge.gov.br/api/v3/malhas/paises/BR/metadados?intrarregiao=municipio"
 
 
 def centroides(codigos, cache=None) -> dict:
@@ -15,19 +15,22 @@ def centroides(codigos, cache=None) -> dict:
         df = pd.DataFrame(columns=["cod_municipio", "lon", "lat"])
     conhecidos = {r.cod_municipio: (float(r.lon), float(r.lat)) for r in df.itertuples()}
     novos = []
-    for c in codigos:
-        if c in conhecidos:
-            continue
-        try:
-            r = requests.get(URL.format(cod=c), timeout=30)
+    faltam = [c for c in codigos if c not in conhecidos]
+    if faltam:
+        try:   # uma única consulta traz o centroide de todos os municípios do país
+            r = requests.get(URL, timeout=120)
             r.raise_for_status()
-            dado = r.json()
-            dado = dado[0] if isinstance(dado, list) else dado
-            lon, lat = float(dado["centroide"]["longitude"]), float(dado["centroide"]["latitude"])
+            todos = {str(d["id"]): d["centroide"] for d in r.json()}
+        except Exception as e:  # sem coordenada: a bolha simplesmente não aparece
+            todos = {}
+            print(f"[AVISO] sem coordenadas dos municípios: {e}")
+        for c in faltam:
+            if c not in todos:
+                print(f"[AVISO] sem coordenadas para o município {c}")
+                continue
+            lon, lat = float(todos[c]["longitude"]), float(todos[c]["latitude"])
             conhecidos[c] = (lon, lat)
             novos.append({"cod_municipio": c, "lon": lon, "lat": lat})
-        except Exception as e:  # sem coordenada: a bolha simplesmente não aparece
-            print(f"[AVISO] sem coordenadas para o município {c}: {e}")
     if novos:
         cache.parent.mkdir(parents=True, exist_ok=True)
         pd.concat([df, pd.DataFrame(novos)], ignore_index=True).to_csv(cache, index=False)
