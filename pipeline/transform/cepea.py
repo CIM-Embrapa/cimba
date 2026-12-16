@@ -42,7 +42,7 @@ def linhas_validas(df: pd.DataFrame) -> pd.Series:
     return ~por_cento & unidade_certa.astype(bool)
 
 
-def ler(planilhas: list) -> tuple[pd.DataFrame, dict]:
+def ler(planilhas: list, minimo: int = MINIMO_COTACOES) -> tuple[pd.DataFrame, dict]:
     """Junta as planilhas em (variedade, local, nivel, data, preco). Devolve também o resumo do que ficou de fora."""
     partes = []
     for arquivo in planilhas:
@@ -53,12 +53,13 @@ def ler(planilhas: list) -> tuple[pd.DataFrame, dict]:
         partes.append(df[COLUNAS].dropna())                      # a última linha é só a nota "Fonte: ..."
     bruto = pd.concat(partes, ignore_index=True).drop_duplicates()
 
-    produto = bruto["Produto"].str.strip().str.extract(r"^(.*?) (?:primeira|segunda) - (atacado|produtor)$")
+    produto = bruto["Produto"].str.strip().str.extract(r"^(.*?) (primeira|segunda) - (atacado|produtor)$")
     if produto.isna().any().any():
         raise ValueError(f"Produto não reconhecido: {sorted(bruto.loc[produto[0].isna(), 'Produto'].unique())}")
     df = pd.DataFrame({
         "variedade": produto[0].map(slug),
-        "nivel": produto[1],
+        "padrao": produto[1],
+        "nivel": produto[2],
         "local": bruto["Região"].str.strip(),
         "data": pd.to_datetime(dict(year=bruto["Ano"].astype(int), month=bruto["Mês"].astype(int),
                                     day=bruto["Dia"].astype(int))),
@@ -72,10 +73,10 @@ def ler(planilhas: list) -> tuple[pd.DataFrame, dict]:
     usar = linhas_validas(df) & df["preco"].notna()
     fora_unidade = int((~usar).sum())
     df = df[usar]
-    df = df.groupby(["variedade", "nivel", "local", "data"], as_index=False)["preco"].mean()
-    n = df.groupby(["variedade", "nivel", "local"])["preco"].transform("size")
-    raras = int((n < MINIMO_COTACOES).sum())
-    return df[n >= MINIMO_COTACOES], {"unidade": fora_unidade, "poucas_cotacoes": raras}
+    df = df.groupby(["variedade", "padrao", "nivel", "local", "data"], as_index=False)["preco"].mean()
+    n = df.groupby(["variedade", "padrao", "nivel", "local"])["preco"].transform("size")
+    raras = int((n < minimo).sum())
+    return df[n >= minimo], {"unidade": fora_unidade, "poucas_cotacoes": raras}
 
 
 def semanal(recorte: pd.DataFrame) -> pd.DataFrame:

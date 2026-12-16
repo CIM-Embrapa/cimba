@@ -27,7 +27,8 @@ def main(argv=None):
     print("2/3 IGP-DI…")
     indice = bcb.igpdi(args.reaproveitar, longo=True)
     print("3/3 Gravando JSON…")
-    cotacao.gerar(df, indice)
+    todas, _ = trata.ler(planilhas, minimo=1)      # a Pacovã do gráfico por tipologia aceita cotações isoladas
+    cotacao.gerar(df, indice, todas[(todas["variedade"] == "pacova") & (todas["nivel"] == "produtor")])
 
 
 if __name__ == "__main__":

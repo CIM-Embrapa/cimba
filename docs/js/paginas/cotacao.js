@@ -21,7 +21,7 @@ const banana = VARIEDADES_BANANA.find((v) => v.slug === parametro) || VARIEDADES
 // Local de custos (Conab) que abre em cada página, pela variedade mais próxima
 const CUSTO_PADRAO = { nanica: 'sc-corupa-caturra', 'prata-ana': 'ba-bom-jesus-da-lapa-prata',
   'prata-litoral': 'sc-jacinto-machado-prata', pacova: 'ba-bom-jesus-da-lapa-terra' };
-const estado = { fonte: 'cepea', periodo: TODOS, local: TODOS, serie: 'real', custo: CUSTO_PADRAO[banana.slug] };
+const estado = { fonte: 'cepea', nivel: 'produtor', padrao: 'primeira', periodo: TODOS, local: TODOS, serie: 'real', custo: CUSTO_PADRAO[banana.slug] };
 let custos = null;
 let dados = null; let manifest = null; let produto = null;
 
@@ -38,39 +38,55 @@ async function iniciar() {
     return;
   }
   produto = dados.produtos[banana.slug];
-  if (!produto.locais[estado.local]) estado.local = Object.keys(produto.locais)[0] || TODOS;
   montarTopo();
   desenharConteudo();
 }
 
+/** Blocos por local do padrão comercial selecionado (primeira ou segunda). */
+const locaisDoPadrao = () => produto.padroes[estado.padrao].locais;
+
+/** Preenche o filtro "Local" com o que existe no padrão selecionado, mantendo o local se possível. */
+function preencherLocais() {
+  const el = document.getElementById('f-local');
+  const opcoes = opcoesLocal();
+  if (!opcoes.some((o) => o.valor === estado.local)) estado.local = opcoes[0]?.valor ?? TODOS;
+  el.innerHTML = (opcoes.length ? opcoes : [{ valor: TODOS, rotulo: 'Sem cotações' }])
+    .map((o) => `<option value="${escapar(o.valor)}">${escapar(o.rotulo)}</option>`).join('');
+  el.value = estado.local;
+  el.disabled = opcoes.length < 2 || estado.fonte !== 'cepea';     // no atacado só há São Paulo (capital)
+}
+
 /** Opções do filtro "Local": os mesmos locais do CEPEA com cotação desta variedade. */
 function opcoesLocal() {
-  const tem = (id) => !!produto.locais[id];
-  const media = tem(TODOS) ? [{ valor: TODOS, rotulo: 'Todos os locais (produtor)' }] : [];
-  const locais = dados.locais.filter((l) => tem(l.id))
-    .map((l) => ({ valor: l.id, rotulo: l.nivel === 'atacado' ? `${l.nome} · atacado` : l.nome }));
+  const tem = (id) => !!locaisDoPadrao()[id];
+  const media = estado.nivel === 'produtor' && tem(TODOS) ? [{ valor: TODOS, rotulo: 'Todos os locais' }] : [];
+  const locais = dados.locais.filter((l) => l.nivel === estado.nivel && tem(l.id))
+    .map((l) => ({ valor: l.id, rotulo: l.nome }));
   return media.concat(locais);
 }
 
 function montarTopo() {
-  const locais = opcoesLocal();
   montarCabecalho({
     caminho: [{ rotulo: 'Cotação', href: 'cotacao.html' }], atual: banana.titulo, titulo: banana.titulo,
     subtitulo: `Preços, variação semanal, efeito da inflação e sazonalidade da ${banana.titulo.toLowerCase()}, no atacado ou no produtor.`,
     selo: textoSelo(manifest, 'cotacao-cepea'),
     filtros: [
       { id: 'f-fonte', rotulo: 'Fonte', opcoes: [{ valor: 'cepea', rotulo: 'CEPEA' }, { valor: 'ceasa', rotulo: 'CEASA' }] },
+      { id: 'f-nivel', rotulo: 'Nível de mercado', opcoes: [{ valor: 'produtor', rotulo: 'Produtor' }, { valor: 'atacado', rotulo: 'Atacado' }] },
+      { id: 'f-padrao', rotulo: 'Padrão comercial', opcoes: [{ valor: 'primeira', rotulo: 'Primeira' }, { valor: 'segunda', rotulo: 'Segunda' }] },
       { id: 'f-periodo', rotulo: 'Período', opcoes: [{ valor: TODOS, rotulo: 'Todo o período' },
         ...[...dados.meta.anos].reverse().map((a) => ({ valor: String(a), rotulo: String(a) }))] },
-      { id: 'f-local', rotulo: 'Local', opcoes: locais.length ? locais : [{ valor: TODOS, rotulo: 'Sem cotações' }], desabilitado: !locais.length },
+      { id: 'f-local', rotulo: 'Local', opcoes: [] },
     ],
   });
-  for (const chave of ['fonte', 'periodo', 'local']) {
+  preencherLocais();
+  for (const chave of ['fonte', 'nivel', 'padrao', 'periodo', 'local']) {
     const el = document.getElementById(`f-${chave}`);
     el.value = estado[chave];
     el.onchange = () => {
       estado[chave] = el.value;
-      if (chave === 'fonte') ['f-periodo', 'f-local'].forEach((id) => { document.getElementById(id).disabled = estado.fonte !== 'cepea'; });
+      if (chave === 'fonte') ['f-nivel', 'f-padrao', 'f-periodo'].forEach((id) => { document.getElementById(id).disabled = estado.fonte !== 'cepea'; });
+      if (['fonte', 'nivel', 'padrao'].includes(chave)) preencherLocais();
       desenharConteudo();
     };
   }
@@ -89,7 +105,8 @@ function desenharConteudo() {
     raiz.innerHTML = `<div class="vazio">${emBreve('As cotações da CEASA serão publicadas nas próximas etapas. Por enquanto, selecione a fonte CEPEA.')}</div>`;
     return;
   }
-  const bloco = produto.locais[estado.local];
+  // Só vale o bloco de um local do nível selecionado (a média "todos" é a dos produtores)
+  const bloco = opcoesLocal().length ? locaisDoPadrao()[estado.local] : undefined;
   const tipologias = `<section class="cartao">
     <div class="cartao-topo">
       <div><h2>Preços da banana por tipologia</h2>
@@ -97,12 +114,12 @@ function desenharConteudo() {
       <span class="etiqueta-fixo" title="Este gráfico não muda com os filtros">Gráfico fixo</span>
     </div>
     ${caixaGrafico('g-tipologias')}
-    <p class="fonte">${escapar(FONTE)}</p>
+    <p class="fonte">${escapar([FONTE, ...dados.tipologias.series.map((s) => s.nota).filter(Boolean)].join(' '))}</p>
   </section>`;
 
   if (!bloco) {
     raiz.innerHTML = `${tipologias}
-      <section class="cartao"><p class="vazio">Não há cotações de ${escapar(banana.titulo)} em reais por quilo suficientes para montar as análises desta página.${banana.slug === 'pacova' ? ' O CEPEA cota a Pacovã principalmente por cento (100 frutos), unidade sem conversão para quilo.' : ''}</p></section>`;
+      <section class="cartao"><p class="vazio">Não há cotações de ${escapar(banana.titulo)} de ${estado.padrao} em reais por quilo suficientes para montar as análises desta página.${banana.slug === 'pacova' ? ' O CEPEA cota a Pacovã principalmente por cento (100 frutos), unidade sem conversão para quilo.' : ''}</p></section>`;
   } else {
     const periodo = bloco.periodos[estado.periodo];
     if (!periodo) {
@@ -183,7 +200,7 @@ function kpisHTML(bloco) {
   const textoSaz = desvio == null ? 'sem dados' : desvio === 0 ? '<b>na média</b> do ano'
     : `<b>${Math.abs(desvio)}% ${desvio > 0 ? 'acima' : 'abaixo'} da média</b> do ano`;
   return [
-    kpi(`Preço atual · ${estado.local === TODOS ? 'Produtor' : nomeLocal()}`, `R$ ${nf(a.preco, 2)}`, '/kg', variacao,
+    kpi(`Preço atual · ${estado.nivel === 'atacado' ? 'Atacado' : estado.local === TODOS ? 'Produtor' : nomeLocal()}`, `R$ ${nf(a.preco, 2)}`, '/kg', variacao,
       a.var_pct == null ? '' : a.var_pct < 0 ? 'baixa' : 'alta'),
     kpi(`Fator de sazonalidade · ${mes}.`, nf(f, 2), '', textoSaz),
     kpi('Inflação em 12 meses (IGP-DI)', `${nf(dados.meta.inflacao_12m, 1)}%`, '',
@@ -197,7 +214,7 @@ function desenharAnalises(bloco, periodo) {
   desenharSazonalidade('g-sazonalidade', periodo.sazonalidade.fator);
   const media = () => {
     const indices = bloco.mensal.meses.map((m, i) => [m, i]).filter(([m]) => noPeriodo(m));
-    document.getElementById('sub-media').textContent = `Reais por quilo, mensal · ${nomeLocal()}${estado.serie === 'real'
+    document.getElementById('sub-media').textContent = `Reais por quilo, mensal · ${estado.nivel === 'atacado' ? 'atacado' : 'produtor'}, ${nomeLocal()}${estado.serie === 'real'
       ? ` · valores de ${mesCurto(dados.meta.igpdi_ate)}` : ' · valores nominais'}`;
     desenharMedia('g-media', indices.map(([m]) => m), indices.map(([, i]) => bloco.mensal[estado.serie][i]));
   };

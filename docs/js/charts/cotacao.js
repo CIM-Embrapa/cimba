@@ -32,7 +32,7 @@ export function desenharTipologias(id, meses, series) {
     tooltip: { trigger: 'axis', valueFormatter: reais },
     xAxis: eixoX(x, { boundaryGap: false }),
     yAxis: eixoY((v) => nf(v, 1)),
-    series: series.map((s) => ({ name: s.nome, type: 'line', data: s.dados, symbol: 'circle', symbolSize: 4, showSymbol: x.length < 3,
+    series: series.map((s) => ({ name: s.nome, type: 'line', data: s.dados, symbol: 'circle', symbolSize: 7, showSymbol: s.dados.filter((v) => v != null).length < 3,
       lineStyle: { width: 2.2, color: CORES_VARIEDADE[s.id] }, itemStyle: { color: CORES_VARIEDADE[s.id] },
       ...ponta(CORES_VARIEDADE[s.id], x, s.dados) })),
   }, true);

@@ -6,6 +6,7 @@ from . import manifest
 from .json_writer import gravar, serie, valor
 
 TODOS = "todos"
+PADROES = ("primeira", "segunda")          # padrão comercial do CEPEA
 
 
 def _bloco(recorte: pd.DataFrame, igpdi: pd.Series) -> dict:
@@ -37,7 +38,28 @@ def _bloco(recorte: pd.DataFrame, igpdi: pd.Series) -> dict:
     }
 
 
-def gerar(df: pd.DataFrame, igpdi: pd.Series, saida=None):
+def _tipologias(produtores: pd.DataFrame, pacova: pd.DataFrame) -> dict:
+    """Gráfico fixo: preço mensal ao produtor de cada variedade, nos últimos 36 meses.
+    `pacova` entra mesmo com poucas cotações (quase toda a série dela é por cento); quando são menos de 3 meses,
+    a série leva uma nota dizendo de onde vêm os pontos."""
+    base = pd.concat([produtores[produtores["variedade"] != "pacova"], pacova])
+    medias = {v: trata.mensal(trata.semanal(base[base["variedade"] == v])["preco"])
+              for v in trata.VARIEDADES if (base["variedade"] == v).any()}
+    tabela = pd.DataFrame(medias).sort_index().tail(36)
+    series = []
+    for v in tabela.columns:
+        if not tabela[v].notna().any():
+            continue
+        nota = None
+        if tabela[v].count() < 3:
+            pontos = pacova[pacova["data"].dt.strftime("%Y-%m").isin(tabela[v].dropna().index)]
+            datas = ", ".join(f"{d:%d/%m/%Y} ({l})" for d, l in zip(pontos["data"], pontos["local"]))
+            nota = f"{trata.VARIEDADES[v]}: há cotação em reais por quilo apenas em {datas}."
+        series.append({"id": v, "nome": trata.VARIEDADES[v], "dados": serie(tabela[v], 2), "nota": nota})
+    return {"meses": list(tabela.index), "series": series}
+
+
+def gerar(df: pd.DataFrame, igpdi: pd.Series, pacova: pd.DataFrame, saida=None):
     saida = saida or config.OUT
     produtores = df[df["nivel"] == "produtor"]
 
@@ -45,18 +67,16 @@ def gerar(df: pd.DataFrame, igpdi: pd.Series, saida=None):
                                                                   key=lambda c: c.map(trata.slug))
     produtos = {}
     for variedade, nome in trata.VARIEDADES.items():
-        dv = df[df["variedade"] == variedade]
-        blocos = {}
-        if (dv["nivel"] == "produtor").any():
-            blocos[TODOS] = _bloco(dv[dv["nivel"] == "produtor"], igpdi)
-        for (local, _), recorte in dv.groupby(["local", "nivel"]):
-            blocos[trata.slug(local)] = _bloco(recorte, igpdi)
-        produtos[variedade] = {"nome": nome, "locais": blocos}
-
-    # Gráfico fixo: preço mensal ao produtor de cada variedade (últimos 36 meses)
-    medias = {v: trata.mensal(trata.semanal(produtores[produtores["variedade"] == v])["preco"])
-              for v in trata.VARIEDADES if (produtores["variedade"] == v).any()}
-    tipologias = pd.DataFrame(medias).sort_index().tail(36)
+        padroes = {}
+        for padrao in PADROES:
+            dv = df[(df["variedade"] == variedade) & (df["padrao"] == padrao)]
+            blocos = {}
+            if (dv["nivel"] == "produtor").any():
+                blocos[TODOS] = _bloco(dv[dv["nivel"] == "produtor"], igpdi)
+            for (local, _), recorte in dv.groupby(["local", "nivel"]):
+                blocos[trata.slug(local)] = _bloco(recorte, igpdi)
+            padroes[padrao] = {"locais": blocos}
+        produtos[variedade] = {"nome": nome, "padroes": padroes}
 
     inflacao, mes = trata.inflacao_12m(igpdi)
     ultima = df["data"].max().date().isoformat()
@@ -64,9 +84,7 @@ def gerar(df: pd.DataFrame, igpdi: pd.Series, saida=None):
         "meta": {"ultima_cotacao": ultima, "igpdi_ate": f"{mes // 100}-{mes % 100:02d}",
                  "inflacao_12m": valor(inflacao, 1), "anos": sorted(int(a) for a in set(df["data"].dt.year))},
         "locais": [{"id": trata.slug(l), "nome": l, "nivel": n} for l, n in locais.itertuples(index=False)],
-        "tipologias": {"meses": list(tipologias.index),
-                       "series": [{"id": v, "nome": trata.VARIEDADES[v], "dados": serie(tipologias[v], 2)}
-                                  for v in tipologias.columns]},
+        "tipologias": _tipologias(produtores, pacova),
         "produtos": produtos,
     })
     manifest.atualizar("cotacao", [{
