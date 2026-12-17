@@ -3,7 +3,14 @@ import { METRICAS } from '../config-site.js';
 import { nf, compacto } from '../formatadores.js';
 
 const ORDEM = ['area_destinada', 'area_colhida', 'produtividade', 'quantidade_mil_t', 'vbp_milhoes'];
-const itensDe = (valores) => ORDEM.map((k) => ({ k, v: valores[k], m: METRICAS[k] })).filter((i) => i.v != null && i.v > 0);
+// Áreas em mil hectares (k ha): valor ÷ 1000, com 1 casa decimal. As demais métricas ficam como estão.
+const EM_MIL_HA = ['area_destinada', 'area_colhida'];
+const itensDe = (valores) => ORDEM.map((k) => {
+  const m = METRICAS[k];
+  return EM_MIL_HA.includes(k)
+    ? { k, v: valores[k] == null ? null : valores[k] / 1000, m: { ...m, unidade: 'k ha', decimais: 1 } }
+    : { k, v: valores[k], m };
+}).filter((i) => i.v != null && i.v > 0);
 
 /**
  * Versão mobile do comparativo: barras horizontais em HTML, comprimento proporcional ao valor (escala linear,

@@ -60,7 +60,7 @@ export const textoRecorte = (ano, d) => (ano === TODO ? `média anual ${d.anos[0
 /**
  * Quem avançou e quem recuou na produção: variação % da PRÓPRIA produção (quantidade) de cada município
  * entre o ano anterior e o ano escolhido. Em "Todo o período" compara o primeiro e o último ano da série.
- * Municípios sem produção no ano de partida (divisão por zero) ficam de fora; minQ0 (mil t) exclui os
+ * Só entram municípios com produção > 0 nos dois anos: quem o IBGE não coletou (vazio/zero) não vira "queda de 100%"; minQ0 (mil t) exclui os
  * produtores muito pequenos, cujas variações percentuais enormes distorceriam o ranking.
  * Devolve { anoIni, anoFim, avancaram, recuaram } (até n de cada lado) ou { semBase: true } se não há ano anterior.
  */
@@ -68,7 +68,7 @@ export function avancouRecuou(municipios, anos, ano, n = 5, minQ0 = 0) {
   const iFim = ano === TODO ? anos.length - 1 : anos.indexOf(ano);
   const iIni = ano === TODO ? 0 : iFim - 1;
   if (iIni < 0 || iFim < 1) return { semBase: true };
-  const itens = municipios.filter((m) => m.q[iIni] > 0 && m.q[iIni] >= minQ0 && m.q[iFim] != null).map((m) => ({
+  const itens = municipios.filter((m) => m.q[iIni] > 0 && m.q[iIni] >= minQ0 && m.q[iFim] > 0).map((m) => ({
     m, q0: m.q[iIni], q1: m.q[iFim], delta: (m.q[iFim] / m.q[iIni] - 1) * 100 }));
   return {
     anoIni: anos[iIni], anoFim: anos[iFim],

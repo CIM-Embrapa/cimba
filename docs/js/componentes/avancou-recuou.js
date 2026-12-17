@@ -21,7 +21,7 @@ export function avancouRecuouHTML(res, { lateral = false } = {}) {
       ${lateral ? `<div class="avanco-lateral">${destaque('Maior avanço', maior, 'verde')}${destaque('Maior recuo', menor, 'vermelho')}
         <p>A variação compara a produção (toneladas) de cada município no ano selecionado com a do ano anterior. Mostra quem mais cresceu e quem mais encolheu, independentemente do tamanho de cada município.</p></div>` : ''}
     </div>
-    <p class="avanco-rodape">5 municípios que mais aumentaram e 5 que mais reduziram a produção.</p>`;
+    <p class="avanco-rodape"></p>`;
 }
 
 export function desenharAvancouRecuou(id, res) {

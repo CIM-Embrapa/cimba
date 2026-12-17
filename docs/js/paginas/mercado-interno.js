@@ -237,7 +237,7 @@ function atualizarAvanco(d) {
   desenharAvancouRecuou('g-avanco', res);
   sub('c-avanco', `Variação da produção de cada município (%) em relação ao ano anterior · segue os filtros${res.semBase ? '' : ` · ${res.anoIni} → ${res.anoFim}`}`);
   const rod = document.querySelector('#c-avanco .avanco-rodape');
-  if (rod) rod.textContent += ` Só municípios com ao menos ${estado.uf ? '300 t' : '1 mil t'} no ano de partida.`;
+  if (rod) rod.textContent = `Só municípios com ao menos ${estado.uf ? '300 t' : '1 mil t'} no ano de partida.`;
 }
 
 function atualizarMunicipios() {
