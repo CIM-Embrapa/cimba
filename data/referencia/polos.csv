@@ -3,6 +3,7 @@ Alto do Rodrigues,alto-do-rodrigues,RN,Alto do Rodrigues,2400703
 Alto do Rodrigues,alto-do-rodrigues,RN,Assú,2400208
 Alto do Rodrigues,alto-do-rodrigues,RN,Carnaubais,2402501
 Alto do Rodrigues,alto-do-rodrigues,RN,Afonso Bezerra,2400307
+Alto do Rodrigues,alto-do-rodrigues,RN,Pendências,2409902
 Baixo Sul Baiano,baixo-sul-baiano,BA,Wenceslau Guimarães,2933505
 Baixo Sul Baiano,baixo-sul-baiano,BA,Teolândia,2931608
 Baixo Sul Baiano,baixo-sul-baiano,BA,Presidente Tancredo Neves,2925758
@@ -15,11 +16,15 @@ Baixo Sul Baiano,baixo-sul-baiano,BA,Gandu,2911204
 Baixo Sul Baiano,baixo-sul-baiano,BA,Taperoá,2931202
 Baixo Sul Baiano,baixo-sul-baiano,BA,Ubaíra,2932101
 Baixo Sul Baiano,baixo-sul-baiano,BA,Nova Ibiá,2922755
+Baixo Sul Baiano,baixo-sul-baiano,BA,Piraí do Norte,2924678
+Baixo Sul Baiano,baixo-sul-baiano,BA,Jiquiriça,2918209
+Baixo Sul Baiano,baixo-sul-baiano,BA,Igrapiúna,2913457
+Baixo Sul Baiano,baixo-sul-baiano,BA,Ituberá,2917300
 Bom Jesus da Lapa,bom-jesus-da-lapa,BA,Bom Jesus da Lapa,2903904
 Bom Jesus da Lapa,bom-jesus-da-lapa,BA,Serra do Ramalho,2930154
 Bom Jesus da Lapa,bom-jesus-da-lapa,BA,Coribe,2909109
 Bom Jesus da Lapa,bom-jesus-da-lapa,BA,Carinhanha,2907103
-Bom Jesus da Lapa,bom-jesus-da-lapa,BA,Guanambi,2911709
+Bom Jesus da Lapa,bom-jesus-da-lapa,BA,Malhada,2920205
 Centro Goiano,centro-goiano,GO,Anápolis,5201108
 Centro Goiano,centro-goiano,GO,Uruana,5221700
 Centro Goiano,centro-goiano,GO,Pirenópolis,5217302
@@ -59,18 +64,26 @@ Linhares,linhares,ES,Itarana,3202900
 Linhares,linhares,ES,Marilândia,3203353
 Linhares,linhares,ES,Aracruz,3200607
 Linhares,linhares,ES,Sooretama,3205010
-Norte de Minas Gerais,norte-de-minas-gerais,MG,Jaíba,3135050
-Norte de Minas Gerais,norte-de-minas-gerais,MG,Janaúba,3135100
-Norte de Minas Gerais,norte-de-minas-gerais,MG,Nova Porteirinha,3145059
-Norte de Minas Gerais,norte-de-minas-gerais,MG,Matias Cardoso,3140852
-Norte de Minas Gerais,norte-de-minas-gerais,MG,Verdelândia,3171030
-Norte de Minas Gerais,norte-de-minas-gerais,MG,Capitão Enéas,3112703
-Norte de Minas Gerais,norte-de-minas-gerais,MG,Pirapora,3151206
-Norte de Minas Gerais,norte-de-minas-gerais,MG,Várzea da Palma,3170800
-Norte de Minas Gerais,norte-de-minas-gerais,MG,Montes Claros,3143302
-Norte de Minas Gerais,norte-de-minas-gerais,MG,Lassance,3138104
-Norte de Minas Gerais,norte-de-minas-gerais,MG,São Francisco,3161106
-Norte de Minas Gerais,norte-de-minas-gerais,MG,Manga,3139300
+Norte de Minas,norte-de-minas-gerais,MG,Jaíba,3135050
+Norte de Minas,norte-de-minas-gerais,MG,Janaúba,3135100
+Norte de Minas,norte-de-minas-gerais,MG,Nova Porteirinha,3145059
+Norte de Minas,norte-de-minas-gerais,MG,Matias Cardoso,3140852
+Norte de Minas,norte-de-minas-gerais,MG,Verdelândia,3171030
+Norte de Minas,norte-de-minas-gerais,MG,Capitão Enéas,3112703
+Norte de Minas,norte-de-minas-gerais,MG,Pirapora,3151206
+Norte de Minas,norte-de-minas-gerais,MG,Várzea da Palma,3170800
+Norte de Minas,norte-de-minas-gerais,MG,Montes Claros,3143302
+Norte de Minas,norte-de-minas-gerais,MG,Lassance,3138104
+Norte de Minas,norte-de-minas-gerais,MG,Manga,3139300
+Norte de Minas,norte-de-minas-gerais,MG,Itacarambi,3132107
+Norte de Minas,norte-de-minas-gerais,MG,Francisco Sá,3126703
+Norte de Minas,norte-de-minas-gerais,MG,Montalvânia,3142700
+Norte de Minas,norte-de-minas-gerais,MG,Espinosa,3124302
+Norte de Minas,norte-de-minas-gerais,MG,Jequitaí,3135605
+Norte de Minas,norte-de-minas-gerais,MG,Porteirinha,3152204
+Norte de Minas,norte-de-minas-gerais,MG,Pedras de Maria da Cruz,3149150
+Norte de Minas,norte-de-minas-gerais,MG,Claro dos Poções,3116506
+Norte de Minas,norte-de-minas-gerais,MG,Santo Antônio do Retiro,3160454
 Norte de Santa Catarina,norte-de-santa-catarina,SC,Corupá,4204509
 Norte de Santa Catarina,norte-de-santa-catarina,SC,Luiz Alves,4210001
 Norte de Santa Catarina,norte-de-santa-catarina,PR,Guaratuba,4109609
@@ -81,6 +94,9 @@ Norte de Santa Catarina,norte-de-santa-catarina,SC,Barra Velha,4202107
 Norte de Santa Catarina,norte-de-santa-catarina,SC,Schroeder,4217402
 Norte de Santa Catarina,norte-de-santa-catarina,SC,Garuva,4205803
 Norte de Santa Catarina,norte-de-santa-catarina,SC,Guaramirim,4206504
+Norte de Santa Catarina,norte-de-santa-catarina,SC,Araquari,4201307
+Norte de Santa Catarina,norte-de-santa-catarina,SC,São Bento do Sul,4215802
+Norte de Santa Catarina,norte-de-santa-catarina,SC,Joinville,4209102
 Sudoeste Paraense,sudoeste-paraense,PA,Medicilândia,1504455
 Sudoeste Paraense,sudoeste-paraense,PA,Rurópolis,1506195
 Sudoeste Paraense,sudoeste-paraense,PA,Placas,1505650
@@ -92,6 +108,7 @@ Sudoeste Paraense,sudoeste-paraense,PA,Uruará,1508159
 Sudoeste Paraense,sudoeste-paraense,PA,Trairão,1508050
 Sudoeste Paraense,sudoeste-paraense,PA,Senador José Porfírio,1507805
 Sudoeste Paraense,sudoeste-paraense,PA,Vitória do Xingu,1508357
+Sudoeste Paraense,sudoeste-paraense,PA,Itaituba,1503606
 Vale do Ribeira,vale-do-ribeira,SP,Cajati,3509254
 Vale do Ribeira,vale-do-ribeira,SP,Sete Barras,3551801
 Vale do Ribeira,vale-do-ribeira,SP,Eldorado,3514809
@@ -102,6 +119,7 @@ Vale do Ribeira,vale-do-ribeira,SP,Miracatu,3529906
 Vale do Ribeira,vale-do-ribeira,SP,Juquiá,3526100
 Vale do Ribeira,vale-do-ribeira,SP,Itanhaém,3522109
 Vale do Ribeira,vale-do-ribeira,SP,Pariquera-Açu,3536208
+Vale do Ribeira,vale-do-ribeira,SP,Pedro de Toledo,3537206
 Vale do São Francisco,vale-do-sao-francisco,PE,Santa Maria da Boa Vista,2612604
 Vale do São Francisco,vale-do-sao-francisco,PE,Petrolina,2611101
 Vale do São Francisco,vale-do-sao-francisco,BA,Curaçá,2909901
