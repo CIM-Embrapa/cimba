@@ -7,7 +7,7 @@ import { cartao, caixaGrafico } from '../componentes/cartao.js';
 import { getJSON } from '../api.js';
 import { VARIEDADES_BANANA, fonteCIMBA } from '../config-site.js';
 import { nf, pct, dataBR, escapar } from '../formatadores.js';
-import { MESES, mesCurto, desenharTipologias, desenharEnvelope, desenharVariacao, desenharMedia, desenharSazonalidade }
+import { MESES, mesCurto, desenharTipologias, desenharEnvelope, desenharVariacao, desenharMedia, desenharSazonalidade, desenharRadar }
   from '../charts/cotacao.js';
 import { desenharSerie } from '../charts/serie-area.js';
 
@@ -21,7 +21,7 @@ const banana = VARIEDADES_BANANA.find((v) => v.slug === parametro) || VARIEDADES
 // Local de custos (Conab) que abre em cada página, pela variedade mais próxima
 const CUSTO_PADRAO = { nanica: 'sc-corupa-caturra', 'prata-ana': 'ba-bom-jesus-da-lapa-prata',
   'prata-litoral': 'sc-jacinto-machado-prata', pacova: 'ba-bom-jesus-da-lapa-terra' };
-const estado = { fonte: 'cepea', nivel: 'produtor', padrao: 'primeira', periodo: TODOS, local: TODOS, serie: 'real', custo: CUSTO_PADRAO[banana.slug] };
+const estado = { fonte: 'cepea', nivel: 'produtor', padrao: 'primeira', periodo: TODOS, local: TODOS, serie: 'real', radar: 'real', custo: CUSTO_PADRAO[banana.slug] };
 let custos = null;
 let dados = null; let manifest = null; let produto = null;
 
@@ -92,8 +92,35 @@ function montarTopo() {
   }
 }
 
-const emBreve = (texto) => `<span class="em-breve"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 1.5"/></svg>Em breve</span>
-  <p class="em-breve-texto">${texto}</p>`;
+const ICONES = {
+  semDados: '<path d="M5 27V17M13 27V11M21 27V19M3 30h26"/><circle cx="25" cy="9" r="5"/><path d="m28.6 12.6 3 3"/>',
+  relogio: '<circle cx="16" cy="16" r="12"/><path d="M16 9v7l4.5 2.5"/>',
+};
+
+/** Cartão de "sem dados": ícone, o que houve, por quê e o que fazer. acoes = [{ rotulo, filtro: 'padrao:primeira' } | { rotulo, href }]. */
+function estadoVazio({ icone = 'semDados', titulo, texto, acoes = [] }) {
+  const botoes = acoes.map((a) => (a.href
+    ? `<a class="botao-secundario" href="${a.href}">${escapar(a.rotulo)}</a>`
+    : `<button type="button" class="botao-secundario" data-filtro="${a.filtro}">${escapar(a.rotulo)}</button>`)).join('');
+  return `<section class="cartao estado-vazio" role="status">
+    <span class="icone"><svg viewBox="0 0 32 32" aria-hidden="true">${ICONES[icone]}</svg></span>
+    <h3>${escapar(titulo)}</h3>
+    <p>${escapar(texto)}</p>
+    ${botoes ? `<div class="acoes">${botoes}</div>` : ''}
+  </section>`;
+}
+
+/** Botões do estado vazio que mexem num filtro (o mesmo efeito de o usuário trocar o filtro). */
+function ligarAcoesDoVazio() {
+  raiz.querySelectorAll('[data-filtro]').forEach((b) => {
+    b.onclick = () => {
+      const [id, valor] = b.dataset.filtro.split(':');
+      const el = document.getElementById(`f-${id}`);
+      el.value = valor;
+      el.dispatchEvent(new Event('change'));
+    };
+  });
+}
 
 const nomeLocal = () => opcoesLocal().find((o) => o.valor === estado.local)?.rotulo ?? '';
 
@@ -102,7 +129,10 @@ const noPeriodo = (data) => estado.periodo === TODOS || data.startsWith(estado.p
 
 function desenharConteudo() {
   if (estado.fonte === 'ceasa') {
-    raiz.innerHTML = `<div class="vazio">${emBreve('As cotações da CEASA serão publicadas nas próximas etapas. Por enquanto, selecione a fonte CEPEA.')}</div>`;
+    raiz.innerHTML = estadoVazio({ icone: 'relogio', titulo: 'Cotações da CEASA em breve',
+      texto: 'Esta fonte será publicada nas próximas etapas. Enquanto isso, você pode consultar as cotações do CEPEA.',
+      acoes: [{ rotulo: 'Ver cotações do CEPEA', filtro: 'fonte:cepea' }] });
+    ligarAcoesDoVazio();
     return;
   }
   // Só vale o bloco de um local do nível selecionado (a média "todos" é a dos produtores)
@@ -118,12 +148,13 @@ function desenharConteudo() {
   </section>`;
 
   if (!bloco) {
-    raiz.innerHTML = `${tipologias}
-      <section class="cartao"><p class="vazio">Não há cotações de ${escapar(banana.titulo)} de ${estado.padrao} em reais por quilo suficientes para montar as análises desta página.${banana.slug === 'pacova' ? ' O CEPEA cota a Pacovã principalmente por cento (100 frutos), unidade sem conversão para quilo.' : ''}</p></section>`;
+    raiz.innerHTML = tipologias + semBloco();
   } else {
     const periodo = bloco.periodos[estado.periodo];
     if (!periodo) {
-      raiz.innerHTML = `${tipologias}<section class="cartao"><p class="vazio">Sem cotações de ${escapar(nomeLocal())} em ${escapar(estado.periodo)}.</p></section>`;
+      raiz.innerHTML = tipologias + estadoVazio({ titulo: `Sem cotações de ${nomeLocal()} em ${estado.periodo}`,
+        texto: 'O CEPEA não registrou preços para este local nesse ano. Escolha outro ano ou veja o período completo.',
+        acoes: [{ rotulo: 'Ver todo o período', filtro: 'periodo:todos' }] });
     } else {
       montarAnalises(tipologias, bloco, periodo);
     }
@@ -131,7 +162,27 @@ function desenharConteudo() {
   raiz.insertAdjacentHTML('beforeend', cartaoCustos() + UNIDADES);
   desenharTipologias('g-tipologias', dados.tipologias.meses, dados.tipologias.series);
   ligarCustos();
+  ligarAcoesDoVazio();
   if (bloco?.periodos[estado.periodo]) desenharAnalises(bloco, bloco.periodos[estado.periodo]);
+}
+
+/** Estado vazio quando a variedade não tem cotações em R$/kg no padrão selecionado. */
+function semBloco() {
+  const outras = VARIEDADES_BANANA.filter((v) => v.slug !== banana.slug && v.slug !== 'pacova')
+    .map((v) => ({ rotulo: `Ver ${v.titulo}`, href: v.href }));
+  if (banana.slug === 'pacova') {
+    return estadoVazio({ titulo: 'A Pacovã ainda não tem preços em reais por quilo',
+      texto: 'O CEPEA cotou a Pacovã principalmente por cento (100 frutos), e essas cotações vão só até 2019. Em quilo, há apenas uma cotação nos últimos anos, mostrada no gráfico acima.',
+      acoes: outras });
+  }
+  if (estado.padrao === 'segunda') {
+    return estadoVazio({ titulo: `Sem cotações de segunda para a ${banana.titulo}`,
+      texto: 'Na base do CEPEA, só a Pacovã tem cotação de segunda. Para as demais variedades, os preços são de primeira.',
+      acoes: [{ rotulo: 'Ver cotações de primeira', filtro: 'padrao:primeira' }] });
+  }
+  return estadoVazio({ titulo: 'Sem cotações para esta combinação de filtros',
+    texto: 'Tente outro nível de mercado ou outro padrão comercial.',
+    acoes: [{ rotulo: 'Ver produtor, primeira', filtro: 'padrao:primeira' }] });
 }
 
 function montarAnalises(tipologias, bloco, periodo) {
@@ -141,6 +192,15 @@ function montarAnalises(tipologias, bloco, periodo) {
   raiz.innerHTML = `
     ${tipologias}
     <div class="kpis kpis-3">${kpisHTML(bloco)}</div>
+    <section class="cartao" id="c-radar">
+      <div class="cartao-topo"><div><h2>Radar de preços</h2><p class="subtitulo" id="sub-radar"></p></div>
+        <div class="abas" id="abas-radar" role="group" aria-label="Correção pela inflação">
+          <button type="button" data-serie="real" aria-pressed="${estado.radar === 'real'}">Deflacionado (IGP-DI)</button>
+          <button type="button" data-serie="nominal" aria-pressed="${estado.radar === 'nominal'}">Nominal</button>
+        </div></div>
+      ${caixaGrafico('g-radar')}
+      <p class="fonte">${escapar(fonteCIMBA('HF Brasil/Cepea e FGV (IGP-DI)'))}</p>
+    </section>
     <div class="grade-2">
       ${cartao({ titulo: 'Envelope histórico', subtitulo: `Mínimo, média e máximo semanais de cada mês, ${intervalo(env.anos)}${env.ano_atual ? `, e média de ${env.ano_atual}` : ''} · R$/kg`,
         corpo: caixaGrafico('g-envelope'), fonte: FONTE })}
@@ -208,7 +268,33 @@ function kpisHTML(bloco) {
   ].join('');
 }
 
+/** Radar de preços: os 3 anos que terminam no ano do filtro (ou no mais recente, em "Todo o período"). */
+function desenharRadarDePrecos(bloco) {
+  const porAno = {};
+  bloco.mensal.meses.forEach((m, i) => {
+    (porAno[m.slice(0, 4)] ||= Array(12).fill(null))[Number(m.slice(5, 7)) - 1] = bloco.mensal[estado.radar][i];
+  });
+  const base = estado.periodo === TODOS ? Math.max(...Object.keys(porAno).map(Number)) : Number(estado.periodo);
+  const anos = [base, base - 1, base - 2].filter((a) => porAno[a]).map((a) => ({ ano: a, dados: porAno[a] }));
+  const corrigido = estado.radar === 'real' ? `valores de ${mesCurto(dados.meta.igpdi_ate)}` : 'valores nominais';
+  document.getElementById('sub-radar').textContent = `Reais por quilo, mensal · ${estado.periodo === TODOS
+    ? 'últimos 3 anos' : anos.length > 1 ? `${anos[anos.length - 1].ano}–${base}` : base} · ${estado.nivel === 'atacado' ? 'atacado' : 'produtor'}, ${nomeLocal()} · ${corrigido}`;
+  // O mês da última cotação é parcial quando faltam semanas para ele terminar
+  const [ua, um, ud] = dados.meta.ultima_cotacao.split('-').map(Number);
+  const diasNoMes = new Date(ua, um, 0).getDate();
+  const parcial = base === ua && ud < diasNoMes - 6 ? { ano: ua, mes: um - 1, ate: `${String(ud).padStart(2, '0')}/${String(um).padStart(2, '0')}` } : null;
+  desenharRadar('g-radar', anos, parcial);
+}
+
 function desenharAnalises(bloco, periodo) {
+  desenharRadarDePrecos(bloco);
+  document.querySelectorAll('#abas-radar button').forEach((b) => {
+    b.onclick = () => {
+      estado.radar = b.dataset.serie;
+      document.querySelectorAll('#abas-radar button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      desenharRadarDePrecos(bloco);
+    };
+  });
   desenharEnvelope('g-envelope', periodo.envelope);
   desenharVariacao('g-variacao', bloco.semanas.filter(([d]) => noPeriodo(d)).slice(-SEMANAS));
   desenharSazonalidade('g-sazonalidade', periodo.sazonalidade.fator);

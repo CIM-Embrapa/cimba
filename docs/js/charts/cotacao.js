@@ -39,6 +39,52 @@ export function desenharTipologias(id, meses, series) {
   ajustarLegenda(g, nomes, { itemGap: 14 });
 }
 
+export const MESES_LONGOS = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro',
+  'novembro', 'dezembro'];
+// Ano mais recente em amarelo e mais grosso (o mesmo amarelo do Envelope histórico); anos anteriores em tons de azul
+const COR_RADAR = ['#e0a800', '#1f5fa8', '#8fbbe6'];
+const LARGURA_RADAR = [3.2, 2.2, 2.2];
+
+/**
+ * Radar de preço: o preço de cada mês, um ano contra o outro.
+ * anos = [{ ano, dados: [12 valores] }], do mais recente ao mais antigo.
+ * parcial = { ano, mes (0-11), ate: 'dd/mm' } quando o último mês do ano mais recente ainda não terminou.
+ * Meses sem cotação aparecem como um traço pontilhado ligando os vizinhos (a linha cheia só cobre o que foi cotado).
+ */
+export function desenharRadar(id, anos, parcial = null) {
+  const g = iniciar(id);
+  if (!g) return;
+  const nome = (a) => (parcial && a.ano === parcial.ano ? `${a.ano} (até ${parcial.ate})` : String(a.ano));
+  const nomes = anos.map(nome);
+  const curto = g.getWidth() < 500;
+  const variacao = (v, ant) => (v == null || ant == null ? '' : ` <span style="color:${v < ant ? '#c0392b' : '#00773d'}">${v < ant ? '▼' : '▲'} ${nf(Math.abs((v / ant - 1) * 100), 1)}%</span>`);
+  g.setOption({
+    animation: false, legend: { ...legenda(nomes), selectedMode: false }, grid: { ...GRADE_PADRAO, right: 34 },
+    tooltip: {
+      trigger: 'axis',
+      formatter: (p) => {
+        const i = p[0].dataIndex;
+        const linhas = anos.map((a, k) => `<span style="color:${COR_RADAR[k % 3]}">●</span> ${a.ano}: ${reais(a.dados[i])}${
+          k + 1 < anos.length ? variacao(a.dados[i], anos[k + 1].dados[i]) : ''}`);
+        const aviso = parcial && i === parcial.mes ? `<br><i>${anos[0].ano}: mês parcial, dados até ${parcial.ate}</i>` : '';
+        return `<b>${MESES_LONGOS[i]}</b><br>${linhas.join('<br>')}${aviso}${anos.length > 1 ? '<br><span style="color:#8e8e8d">variação contra o ano anterior</span>' : ''}`;
+      },
+    },
+    xAxis: eixoX(MESES_LONGOS, { boundaryGap: false, axisLabel: { ...TEXTO, interval: 0, fontSize: curto ? 9.5 : 11,
+      formatter: (m) => (curto ? m.slice(0, 3) : m) } }),
+    yAxis: eixoY((v) => nf(v, 1)),
+    series: anos.flatMap((a, i) => [
+      // por baixo: traço pontilhado que atravessa os meses sem cotação
+      { name: `${nome(a)} · lacunas`, type: 'line', data: a.dados, connectNulls: true, symbol: 'none', silent: true, z: 1,
+        lineStyle: { width: 1.6, type: 'dotted', color: COR_RADAR[i % 3] }, tooltip: { show: false } },
+      { name: nome(a), type: 'line', data: a.dados, symbol: 'circle', symbolSize: 4, showSymbol: false, z: 2 + (anos.length - i),
+        lineStyle: { width: LARGURA_RADAR[i % 3], color: COR_RADAR[i % 3] }, itemStyle: { color: COR_RADAR[i % 3] },
+        ...ponta(COR_RADAR[i % 3], MESES_LONGOS, a.dados) },
+    ]),
+  }, true);
+  ajustarLegenda(g, nomes, { itemGap: 14 });
+}
+
 /** Faixa mín–máx e média de cada mês; com anos anteriores, também a linha do ano atual. */
 export function desenharEnvelope(id, env) {
   const g = iniciar(id);
