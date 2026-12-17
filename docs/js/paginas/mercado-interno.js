@@ -120,7 +120,7 @@ function montarEsqueleto() {
         <div class="ranking"><h3>Ranking de municípios</h3><p id="rank-un"></p><ol id="rank"></ol>
           <button type="button" class="ver-mais so-mobile" id="rank-mais" hidden></button></div>
       </div>
-      <p class="fonte"><b>Quem entra no ranking:</b> municípios que já produziram ao menos 1 mil toneladas em algum ano desde 2001, que estiveram entre os 20 maiores produtores do seu estado em algum ano ou que integram um polo monitorado. Pequenos produtores fora desses critérios não aparecem, mesmo com rendimento alto; seus dados podem ser consultados pelo filtro Município.</p>
+      <p class="fonte"><b>Quem entra no ranking:</b> municípios que já produziram ao menos 1 mil toneladas em algum ano desde 2001, que estiveram entre os 20 maiores produtores do seu estado em algum ano ou que integram um polo monitorado. Pequenos municípios produtores fora desses critérios não aparecem, mesmo com rendimento alto; seus dados podem ser consultados pelo filtro Município.</p>
       <p class="fonte">${escapar(fonte)}</p>
     </section>
 
