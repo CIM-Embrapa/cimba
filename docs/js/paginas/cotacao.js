@@ -72,11 +72,11 @@ function montarTopo() {
     selo: textoSelo(manifest, 'cotacao-cepea'),
     filtros: [
       { id: 'f-fonte', rotulo: 'Fonte', opcoes: [{ valor: 'cepea', rotulo: 'CEPEA' }, { valor: 'ceasa', rotulo: 'CEASA' }] },
-      { id: 'f-nivel', rotulo: 'Nível de mercado', opcoes: [{ valor: 'produtor', rotulo: 'Produtor' }, { valor: 'atacado', rotulo: 'Atacado' }] },
-      { id: 'f-padrao', rotulo: 'Padrão comercial', opcoes: [{ valor: 'primeira', rotulo: 'Primeira' }, { valor: 'segunda', rotulo: 'Segunda' }] },
+      { id: 'f-local', rotulo: 'Local', opcoes: [] },
       { id: 'f-periodo', rotulo: 'Período', opcoes: [{ valor: TODOS, rotulo: 'Todo o período' },
         ...[...dados.meta.anos].reverse().map((a) => ({ valor: String(a), rotulo: String(a) }))] },
-      { id: 'f-local', rotulo: 'Local', opcoes: [] },
+      { id: 'f-nivel', rotulo: 'Nível de mercado', opcoes: [{ valor: 'produtor', rotulo: 'Produtor' }, { valor: 'atacado', rotulo: 'Atacado' }] },
+      { id: 'f-padrao', rotulo: 'Padrão comercial', opcoes: [{ valor: 'primeira', rotulo: 'Primeira' }, { valor: 'segunda', rotulo: 'Segunda' }] },
     ],
   });
   preencherLocais();
