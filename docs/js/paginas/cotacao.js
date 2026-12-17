@@ -148,18 +148,18 @@ function desenharConteudo() {
   </section>`;
 
   if (!bloco) {
-    raiz.innerHTML = tipologias + semBloco();
+    raiz.innerHTML = tipologias + cartaoCustos() + semBloco();
   } else {
     const periodo = bloco.periodos[estado.periodo];
     if (!periodo) {
-      raiz.innerHTML = tipologias + estadoVazio({ titulo: `Sem cotações de ${nomeLocal()} em ${estado.periodo}`,
+      raiz.innerHTML = tipologias + cartaoCustos() + estadoVazio({ titulo: `Sem cotações de ${nomeLocal()} em ${estado.periodo}`,
         texto: 'O CEPEA não registrou preços para este local nesse ano. Escolha outro ano ou veja o período completo.',
         acoes: [{ rotulo: 'Ver todo o período', filtro: 'periodo:todos' }] });
     } else {
       montarAnalises(tipologias, bloco, periodo);
     }
   }
-  raiz.insertAdjacentHTML('beforeend', cartaoCustos() + UNIDADES);
+  raiz.insertAdjacentHTML('beforeend', UNIDADES);
   desenharTipologias('g-tipologias', dados.tipologias.meses, dados.tipologias.series);
   ligarCustos();
   ligarAcoesDoVazio();
@@ -190,7 +190,6 @@ function montarAnalises(tipologias, bloco, periodo) {
   const anosSaz = periodo.sazonalidade.anos;
   const intervalo = (anos) => (anos.length > 1 ? `${anos[0]}–${anos[anos.length - 1]}` : String(anos[0]));
   raiz.innerHTML = `
-    ${tipologias}
     <div class="kpis kpis-3">${kpisHTML(bloco)}</div>
     <section class="cartao" id="c-radar">
       <div class="cartao-topo"><div><h2>Radar de preços</h2><p class="subtitulo" id="sub-radar"></p></div>
@@ -220,6 +219,8 @@ function montarAnalises(tipologias, bloco, periodo) {
       ${cartao({ titulo: 'Sazonalidade', subtitulo: `Fator sazonal mensal (1 = média anual), preços deflacionados, ${intervalo(anosSaz)}`,
         corpo: caixaGrafico('g-sazonalidade'), fonte: FONTE })}
     </div>
+    ${tipologias}
+    ${cartaoCustos()}
     `;
 }
 
