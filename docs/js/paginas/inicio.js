@@ -52,7 +52,7 @@ document.getElementById('conteudo').innerHTML = `
     <div>
       <p class="kicker">O projeto</p>
       <h2>Conhecimento que apoia a decisão no campo e no mercado</h2>
-      <p class="corpo">Texto provisório. O Centro de Inteligência e Mercado da Banana reúne, em um só lugar, informações sobre a produção, o comércio e os preços da banana, para que produtores e empresários da fruticultura acompanhem o setor e planejem seus próximos passos.</p>
+      <p class="corpo">O Centro de Inteligência e Mercado da Banana (CIMBA), da Embrapa Mandioca e Fruticultura, reúne em um só lugar os principais números da banana no Brasil e no mundo. Aqui você acompanha a produção no país e  nos 13 principais polos produtores. Também encontra informações do comércio exterior, do mercado de trabalho, além de cotações de preços e custos de produção. Os dados vêm de fontes oficiais e de pesquisa, e são atualizados sempre que cada fonte divulga novos números. Aqui você navega por gráficos, mapas e tabelas fáceis de consultar. O objetivo é apoiar quem produz, negocia ou pesquisa banana.</p>
       <ul class="pontos">
         <li><b>Informação reunida</b><span>Dados do Brasil e do mundo em um só lugar.</span></li>
         <li><b>Visão de mercado</b><span>Preços, exportações e custos lado a lado.</span></li>
