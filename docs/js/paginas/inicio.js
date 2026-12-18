@@ -1,6 +1,8 @@
 import { montarNavbar } from '../componentes/navbar.js';
 import { montarRodape } from '../componentes/rodape.js';
 import { POLOS, NOME_COMPLETO } from '../config-site.js';
+import { mapaSatelite } from '../componentes/mapa-satelite.js';
+import { getJSON } from '../api.js';
 
 // Quantidade de polos por extenso, para o título da seção de polos.
 const POR_EXTENSO = { 10: 'Dez', 11: 'Onze', 12: 'Doze', 13: 'Treze', 14: 'Catorze', 15: 'Quinze', 16: 'Dezesseis' };
@@ -77,8 +79,8 @@ document.getElementById('conteudo').innerHTML = `
       <a class="botao" href="${EM_CONSTRUCAO('Mapa da Banana')}">Abrir o Mapa da Banana →</a>
     </div>
     <figure class="mapa-figura">
-      <img class="imagem" src="img/web/mapa.jpg" alt="Mapa de satélite com os municípios do Polo do Vale do Ribeira marcados" loading="lazy">
-      <figcaption>Exemplificação: Polo do Vale do Ribeira.</figcaption>
+      <div class="imagem mapa-inicio" id="mapa-inicio" role="region" aria-label="Mapa de satélite com os municípios do Polo Vale do Ribeira"></div>
+      <figcaption>Exemplificação: Polo Vale do Ribeira.</figcaption>
     </figure>
   </div></section>
 
@@ -111,3 +113,9 @@ document.getElementById('conteudo').innerHTML = `
     </div>
   </div></section>`;
 montarRodape();
+
+// Mapa de exemplo: o mesmo mapa de satélite da página de cada polo (Vale do Ribeira).
+const POLO_EXEMPLO = 'vale-do-ribeira';
+getJSON('geo/polos-municipios.json')
+  .then((geo) => mapaSatelite(document.getElementById('mapa-inicio'), geo, POLO_EXEMPLO))
+  .catch(() => { document.getElementById('mapa-inicio').innerHTML = '<div class="aviso-grafico">Mapa indisponível.</div>'; });

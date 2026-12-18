@@ -539,3 +539,6 @@ a{color:inherit}
 .ind-polo small{font-size:11px;font-weight:400;color:var(--n600)}
 @media(max-width:1000px){.card-polo{grid-template-columns:1fr;gap:20px}.card-polo-mapa .mapa-polo{border-radius:0 40px 0 40px}}
 @media(max-width:520px){.ind-polo{width:calc(50% - 6px)}.card-polo-texto h2{font-size:24px}}
+.mapa-inicio.leaflet-container{background:#1e2b22;font:inherit}
+.mapa-inicio .aviso-grafico{color:#fff;padding:24px}
+.mapa-inicio .leaflet-control-attribution{background:none;color:rgba(255,255,255,.7);font-size:9px;padding:0 6px 2px;text-shadow:0 0 2px #000}
