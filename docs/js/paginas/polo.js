@@ -4,6 +4,7 @@ import { cartao, caixaGrafico } from '../componentes/cartao.js';
 import { tabelaResumo } from '../componentes/tabela-resumo.js';
 import { avancouRecuouHTML, desenharAvancouRecuou } from '../componentes/avancou-recuou.js';
 import { TODO, valorMunicipio, kpisDoRecorte, textoRecorte, avancouRecuou, opcoesPeriodo, lerPeriodo } from '../componentes/mi-dados.js';
+import { cardConhecaPolo, desenharMapaPolo } from '../componentes/card-polo.js';
 import { getJSON } from '../api.js';
 import { METRICAS, POLOS, fonteCIMBA } from '../config-site.js';
 import { escapar } from '../formatadores.js';
@@ -38,6 +39,12 @@ export async function iniciarPolo(slug) {
   }
   mun = await getJSON('mercado-interno/municipios.json').catch(() => null);
   const municipiosDoPolo = mun ? mun.municipios.filter((m) => m.p === slug) : [];
+  const [catalogo, geo] = await Promise.all([
+    getJSON('referencia/polos.json').catch(() => null),
+    getJSON('geo/polos-municipios.json').catch(() => null),
+  ]);
+  const ficha = catalogo?.polos.find((p) => p.slug === slug);
+  const iUlt = d.anos.length - 1;
 
   const estado = { ano: d.meta.ultimo_ano, metrica: 'area_destinada' };
   montarCabecalho({
@@ -52,6 +59,10 @@ export async function iniciarPolo(slug) {
 
   const fonte = `${fonteCIMBA('Produção Agrícola Municipal (PAM)/IBGE')}${d.meta.demo ? ' Dados de demonstração (fictícios).' : ''}`;
   raiz.innerHTML = `
+    ${ficha?.apresentacao ? cardConhecaPolo({
+    nome: polo.nome, apresentacao: ficha.apresentacao, nMunicipios: ficha.n_municipios, ano: d.anos[iUlt],
+    area: d.series.area_destinada[iUlt], producao: d.series.quantidade_mil_t[iUlt],
+  }) : ''}
     <div id="kpis"></div>
     ${cartao({ titulo: 'Quem avançou e quem recuou na produção', subtitulo: ' ', corpo: '<div id="avanco"></div>', fonte, id: 'c-avanco' })}
     <section class="cartao" id="c-evolucao">
@@ -70,6 +81,7 @@ export async function iniciarPolo(slug) {
     </section>
     ${cartao({ titulo: 'Resumo por ano', subtitulo: ' ', corpo: '<div id="tab-resumo"></div>', fonte, id: 'c-resumo' })}`;
 
+  desenharMapaPolo(geo, slug);
   document.querySelectorAll('#abas-metrica button').forEach((b) => {
     b.onclick = () => { estado.metrica = b.dataset.m; atualizarMetrica(); };
   });

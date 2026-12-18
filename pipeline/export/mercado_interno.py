@@ -18,6 +18,17 @@ KPIS = ["area_destinada", "area_colhida", "produtividade", "quantidade_mil_t", "
 COLUNAS_INDICE = ["area_destinada", "area_colhida", "produtividade", "quantidade", "vbp"]
 
 
+def _apresentacoes():
+    """Texto do card "Conheça o polo" (data/referencia/polos_apresentacao.csv: slug, apresentacao)."""
+    import pandas as pd
+    from .. import config
+    arq = config.REF / "polos_apresentacao.csv"
+    if not arq.exists():
+        return {}
+    df = pd.read_csv(arq, encoding="utf-8").dropna()
+    return dict(zip(df["slug"], df["apresentacao"].str.strip()))
+
+
 def _hoje():
     return datetime.now(ZoneInfo("America/Sao_Paulo")).date().isoformat()
 
@@ -202,6 +213,7 @@ def gerar(dados: dict, polos: pd.DataFrame, demo: bool = False, saida=None, defl
     muni = dados["mun"]
     agreg = metrics.agregar_polos(muni, polos)
     catalogo, series_polos = [], {}
+    apresentacoes = _apresentacoes()
     for slug, nome in polos[["slug", "polo"]].drop_duplicates().itertuples(index=False):
         g = agreg[agreg["slug"] == slug]
         cods = set(polos.loc[polos["slug"] == slug, "cod_municipio"])
@@ -219,7 +231,8 @@ def gerar(dados: dict, polos: pd.DataFrame, demo: bool = False, saida=None, defl
         gravar(saida / caminho, jp)
         catalogo.append({"slug": slug, "nome": nome,
                          "ufs": sorted(set(polos.loc[polos["slug"] == slug, "uf"].dropna())),
-                         "n_municipios": len(cods)})
+                         "n_municipios": len(cods),
+                         "apresentacao": apresentacoes.get(slug, "")})
         registrar(jp["meta"]["id"], caminho, jp["meta"]["ultimo_ano"])
         series_polos[slug] = (nome, p["quantidade_mil_t"])
 

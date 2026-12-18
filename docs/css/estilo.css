@@ -518,3 +518,23 @@ a{color:inherit}
   .estado-vazio .acoes{flex-direction:column;align-self:stretch}
   .botao-secundario{justify-content:center}
 }
+
+/* ---------- Card "Conheça o polo" ---------- */
+.card-polo{display:grid;grid-template-columns:minmax(0,677fr) minmax(0,515fr);gap:32px;padding:24px 24px 14px}
+.card-polo-mapa .mapa-polo{aspect-ratio:677/345;background:#1e2b22;border-radius:0 60px 0 60px;overflow:hidden}
+.card-polo-mapa .aviso-grafico{color:#fff;padding:24px}
+.mapa-polo.leaflet-container{background:#1e2b22;font:inherit}
+.leaflet-tooltip.rot-mapa{background:none;border:0;box-shadow:none;color:#fff;font-size:11px;font-weight:500;padding:0;text-shadow:0 0 3px #000,0 0 3px #000}
+.leaflet-tooltip.rot-mapa::before{display:none}
+.sem-rotulos .leaflet-tooltip.rot-mapa{display:none}
+.leaflet-tooltip.rot-mapa-dica{font-size:12px}
+.card-polo .sobrancelha{margin:0 0 16px;font-size:12px;font-weight:700;letter-spacing:1px;color:var(--verde-700)}
+.card-polo-texto h2{font-size:28px;font-weight:800;color:var(--preto);margin:0 0 16px}
+.card-polo-texto .texto{margin:0 0 20px;font-size:15px;line-height:24px;color:var(--ink)}
+.inds-polo{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+.ind-polo{background:var(--n100);border-radius:6px;padding:8px 10px;width:150px;display:flex;flex-direction:column;gap:2px}
+.ind-polo span{font-size:11px;color:var(--n600)}
+.ind-polo b{font-size:18px;font-weight:700;color:var(--preto)}
+.ind-polo small{font-size:11px;font-weight:400;color:var(--n600)}
+@media(max-width:1000px){.card-polo{grid-template-columns:1fr;gap:20px}.card-polo-mapa .mapa-polo{border-radius:0 40px 0 40px}}
+@media(max-width:520px){.ind-polo{width:calc(50% - 6px)}.card-polo-texto h2{font-size:24px}}
