@@ -14,13 +14,18 @@ export function cardConhecaPolo({ nome, apresentacao, nMunicipios, ano, area, pr
     <div class="card-polo-texto">
       <p class="sobrancelha">APRESENTAÇÃO DO POLO</p>
       <h2>Polo ${escapar(nome)}</h2>
-      <p class="texto">${escapar(apresentacao || '')}</p>
-      <div class="inds-polo">
-        ${ind('Municípios', nf(nMunicipios))}
-        ${ano && area != null ? ind(`Área plantada · ${ano}`, nf(area), 'ha') : ''}
-        ${ano && producao != null ? ind(`Produção · ${ano}`, nf(producao, producao < 100 ? 1 : 0), 'mil t') : ''}
+      <button type="button" class="botao botao-polo" id="botao-polo" aria-expanded="false" aria-controls="polo-detalhes">
+        <span data-rotulo>Conhecer mais sobre o polo</span><i class="seta" aria-hidden="true"></i>
+      </button>
+      <div class="polo-detalhes" id="polo-detalhes" hidden>
+        <p class="texto">${escapar(apresentacao || '')}</p>
+        <div class="inds-polo">
+          ${ind('Municípios', nf(nMunicipios))}
+          ${ano && area != null ? ind(`Área plantada · ${ano}`, nf(area), 'ha') : ''}
+          ${ano && producao != null ? ind(`Produção · ${ano}`, nf(producao, producao < 100 ? 1 : 0), 'mil t') : ''}
+        </div>
+        <p class="fonte">Fonte: IBGE (PAM e malhas municipais). Dados reprocessados pelo CIMBA.</p>
       </div>
-      <p class="fonte">Fonte: IBGE (PAM e malhas municipais). Dados reprocessados pelo CIMBA.</p>
     </div>
   </section>`;
 }
@@ -31,4 +36,17 @@ export function desenharMapaPolo(geo, slug) {
   if (!el) return null;
   if (!geo) { el.innerHTML = '<div class="aviso-grafico">Mapa indisponível.</div>'; return null; }
   return mapaSatelite(el, geo, slug);
+}
+
+/** Liga o botão "Conhecer mais sobre o polo": mostra/oculta o texto e os indicadores (começa recolhido). */
+export function ligarBotaoPolo() {
+  const botao = document.getElementById('botao-polo');
+  const detalhes = document.getElementById('polo-detalhes');
+  if (!botao || !detalhes) return;
+  botao.addEventListener('click', () => {
+    const abrir = detalhes.hidden;
+    detalhes.hidden = !abrir;
+    botao.setAttribute('aria-expanded', String(abrir));
+    botao.querySelector('[data-rotulo]').textContent = abrir ? 'Ocultar informações do polo' : 'Conhecer mais sobre o polo';
+  });
 }

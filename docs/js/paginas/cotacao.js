@@ -148,13 +148,13 @@ function desenharConteudo() {
   </section>`;
 
   if (!bloco) {
-    raiz.innerHTML = tipologias + cartaoCustos() + semBloco();
+    raiz.innerHTML = semBloco() + tipologias + cartaoCustos();   // o aviso de "sem dados" vem sempre primeiro
   } else {
     const periodo = bloco.periodos[estado.periodo];
     if (!periodo) {
-      raiz.innerHTML = tipologias + cartaoCustos() + estadoVazio({ titulo: `Sem cotações de ${nomeLocal()} em ${estado.periodo}`,
+      raiz.innerHTML = estadoVazio({ titulo: `Sem cotações de ${nomeLocal()} em ${estado.periodo}`,
         texto: 'O CEPEA não registrou preços para este local nesse ano. Escolha outro ano ou veja o período completo.',
-        acoes: [{ rotulo: 'Ver todo o período', filtro: 'periodo:todos' }] });
+        acoes: [{ rotulo: 'Ver todo o período', filtro: 'periodo:todos' }] }) + tipologias + cartaoCustos();
     } else {
       montarAnalises(tipologias, bloco, periodo);
     }
@@ -172,7 +172,7 @@ function semBloco() {
     .map((v) => ({ rotulo: `Ver ${v.titulo}`, href: v.href }));
   if (banana.slug === 'pacova') {
     return estadoVazio({ titulo: 'A Pacovã ainda não tem preços em reais por quilo',
-      texto: 'O CEPEA cotou a Pacovã principalmente por cento (100 frutos), e essas cotações vão só até 2019. Em quilo, há apenas uma cotação nos últimos anos, mostrada no gráfico acima.',
+      texto: 'O CEPEA cotou a Pacovã principalmente por cento (100 frutos), e essas cotações vão só até 2019. Em quilo, há apenas uma cotação nos últimos anos, mostrada no gráfico abaixo.',
       acoes: outras });
   }
   if (estado.padrao === 'segunda') {

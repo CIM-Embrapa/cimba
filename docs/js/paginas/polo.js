@@ -4,7 +4,7 @@ import { cartao, caixaGrafico } from '../componentes/cartao.js';
 import { tabelaResumo } from '../componentes/tabela-resumo.js';
 import { avancouRecuouHTML, desenharAvancouRecuou } from '../componentes/avancou-recuou.js';
 import { TODO, valorMunicipio, kpisDoRecorte, textoRecorte, avancouRecuou, opcoesPeriodo, lerPeriodo } from '../componentes/mi-dados.js';
-import { cardConhecaPolo, desenharMapaPolo } from '../componentes/card-polo.js';
+import { cardConhecaPolo, desenharMapaPolo, ligarBotaoPolo } from '../componentes/card-polo.js';
 import { getJSON } from '../api.js';
 import { METRICAS, POLOS, fonteCIMBA } from '../config-site.js';
 import { escapar } from '../formatadores.js';
@@ -82,6 +82,7 @@ export async function iniciarPolo(slug) {
     ${cartao({ titulo: 'Resumo por ano', subtitulo: ' ', corpo: '<div id="tab-resumo"></div>', fonte, id: 'c-resumo' })}`;
 
   desenharMapaPolo(geo, slug);
+  ligarBotaoPolo();
   document.querySelectorAll('#abas-metrica button').forEach((b) => {
     b.onclick = () => { estado.metrica = b.dataset.m; atualizarMetrica(); };
   });

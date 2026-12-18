@@ -34,10 +34,22 @@ export function mapaSatelite(el, geo, slug, { rotulosAte = 8 } = {}) {
   mapa.fitBounds(doPolo.getBounds(), { padding: [20, 20] });
   doPolo.eachLayer((l) => l.openTooltip());
 
-  if (foco.length > rotulosAte) {   // polos grandes: nomes só depois de aproximar
-    const base = mapa.getZoom();
-    const alternar = () => mapa.getContainer().classList.toggle('sem-rotulos', mapa.getZoom() < base + 1);
-    mapa.on('zoomend', alternar); alternar();
+  // Polos grandes: nomes só depois de aproximar (1 nível acima do enquadramento inicial).
+  let base = mapa.getZoom();
+  const grande = foco.length > rotulosAte;
+  const alternar = () => { if (grande) mapa.getContainer().classList.toggle('sem-rotulos', mapa.getZoom() < base + 1); };
+  mapa.on('zoomend', alternar); alternar();
+
+  // Se o tamanho da caixa mudar (girar o celular, redimensionar), reajusta o mapa e, se ninguém mexeu nele, reenquadra o polo.
+  let mexeu = false;
+  ['pointerdown', 'wheel', 'keydown'].forEach((ev) => mapa.getContainer().addEventListener(ev, () => { mexeu = true; }, { passive: true }));
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(() => {
+      mapa.invalidateSize();
+      if (mexeu) return;
+      mapa.fitBounds(doPolo.getBounds(), { padding: [20, 20], animate: false });
+      base = mapa.getZoom(); alternar();
+    }).observe(el);
   }
   return mapa;
 }
