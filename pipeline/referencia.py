@@ -142,24 +142,20 @@ def completar_codigos(polos: pd.DataFrame, municipios_ibge: pd.DataFrame):
     return polos, pendencias
 
 
-def preparar(demo: bool = False) -> pd.DataFrame:
+def preparar() -> pd.DataFrame:
     polos = carregar_polos()
-    if demo:  # sem internet: códigos fictícios só para os vazios
-        vazios = polos["cod_municipio"].isna()
-        polos.loc[vazios, "cod_municipio"] = [f"9{i:06d}" for i in range(vazios.sum())]
-    else:
-        pend = polos.iloc[0:0]
-        if polos["cod_municipio"].isna().any():
-            polos, pend = completar_codigos(polos, baixar_municipios_ibge())
-            polos.to_csv(config.REF / "polos.csv", index=False)      # guarda os códigos encontrados
-        pend_arq = config.REF / "polos_pendencias.csv"
-        if len(pend):
-            pend.to_csv(pend_arq, index=False)
-            print(f"[AVISO] {len(pend)} município(s) sem código IBGE — preencha à mão em data/referencia/polos.csv "
-                  "(lista em polos_pendencias.csv)")
-        elif pend_arq.exists():
-            pend_arq.unlink()
-        polos = polos.dropna(subset=["cod_municipio"])
+    pend = polos.iloc[0:0]
+    if polos["cod_municipio"].isna().any():
+        polos, pend = completar_codigos(polos, baixar_municipios_ibge())
+        polos.to_csv(config.REF / "polos.csv", index=False)      # guarda os códigos encontrados
+    pend_arq = config.REF / "polos_pendencias.csv"
+    if len(pend):
+        pend.to_csv(pend_arq, index=False)
+        print(f"[AVISO] {len(pend)} município(s) sem código IBGE — preencha à mão em data/referencia/polos.csv "
+              "(lista em polos_pendencias.csv)")
+    elif pend_arq.exists():
+        pend_arq.unlink()
+    polos = polos.dropna(subset=["cod_municipio"])
     faltam = [p for p in config.POLOS_ESPERADOS if p not in set(polos["polo"])]
     if faltam:
         print(f"[AVISO] Polos do protótipo sem municípios em polos.csv: {', '.join(faltam)}")

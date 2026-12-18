@@ -57,7 +57,7 @@ export async function iniciarPolo(slug) {
   sel.value = String(estado.ano);
   sel.onchange = (e) => { estado.ano = lerPeriodo(e.target.value); atualizar(); };
 
-  const fonte = `${fonteCIMBA('Produção Agrícola Municipal (PAM)/IBGE')}${d.meta.demo ? ' Dados de demonstração (fictícios).' : ''}`;
+  const fonte = `${fonteCIMBA('Produção Agrícola Municipal (PAM)/IBGE')}`;
   raiz.innerHTML = `
     ${ficha?.apresentacao ? cardConhecaPolo({
     nome: polo.nome, apresentacao: ficha.apresentacao, nMunicipios: ficha.n_municipios, ano: d.anos[iUlt],

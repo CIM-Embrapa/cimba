@@ -69,7 +69,6 @@ a{color:inherit}
   .menu-selo{display:flex;align-items:center;gap:8px;font-weight:500;color:var(--verde-700)}
   .menu-selo[hidden]{display:none}
   .menu-selo::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--verde-500)}
-  .menu-selo.demo{color:#6b5200}.menu-selo.demo::before{background:var(--banana)}
 }
 
 /* ---------- Rodapé ---------- */
@@ -90,7 +89,6 @@ a{color:inherit}
 .caminho .atual{color:var(--verde-700);font-weight:700}
 .selo{display:inline-flex;align-items:center;gap:8px;background:var(--verde-50);color:var(--verde-700);font-size:12px;font-weight:500;padding:6px 12px;border-radius:4px}
 .selo::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--verde-500)}
-.selo.demo{background:#fff4cc;color:#6b5200}.selo.demo::before{background:var(--banana)}
 .cabecalho-pagina h1{margin:14px 0 6px;font-size:36px;line-height:1.15;color:var(--preto);font-weight:700}
 .cabecalho-pagina .sub{margin:0;max-width:860px;font-size:15px;color:var(--n600)}
 .filtros{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px}

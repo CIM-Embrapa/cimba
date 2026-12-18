@@ -142,7 +142,7 @@ def _classes(valores: dict):
     return cls, quebras
 
 
-def _gerar_uf(uf: pd.DataFrame, ultimo: int, meta_base: dict, flag: dict, deflator=None):
+def _gerar_uf(uf: pd.DataFrame, ultimo: int, meta_base: dict, deflator=None):
     """uf.json: o mesmo conjunto de séries do Brasil para cada estado + valores/classes do mapa."""
     if uf is None or uf.empty:
         return None
@@ -163,7 +163,7 @@ def _gerar_uf(uf: pd.DataFrame, ultimo: int, meta_base: dict, flag: dict, deflat
     for m in KPIS:
         cls, quebras = _classes(ultimos[m])
         metricas[m] = {"valores": ultimos[m], "classes": cls, "quebras": quebras}
-    return {"meta": {**meta_base, "id": "mi-uf", "titulo": "Estados", **flag, "ultimo_ano": ultimo},
+    return {"meta": {**meta_base, "id": "mi-uf", "titulo": "Estados", "ultimo_ano": ultimo},
             "ufs": ufs, "mapa": {"ano": ultimo, "metricas": metricas}}
 
 
@@ -186,9 +186,8 @@ def _top_municipios(muni: pd.DataFrame, polos: pd.DataFrame, coords: dict, n: in
     return ano, itens
 
 
-def gerar(dados: dict, polos: pd.DataFrame, demo: bool = False, saida=None, deflator=None):
+def gerar(dados: dict, polos: pd.DataFrame, saida=None, deflator=None):
     saida = saida or config.OUT
-    flag = {"demo": True} if demo else {}
     datasets = []
 
     def registrar(id_, caminho, ultimo_ano):
@@ -197,14 +196,14 @@ def gerar(dados: dict, polos: pd.DataFrame, demo: bool = False, saida=None, defl
 
     # Brasil
     br = metrics.painel(dados["br"][["ano"] + metrics.BASE])
-    j = montar_json(br, {"id": "mi-brasil", "titulo": "Brasil", **flag}, deflator=deflator)
+    j = montar_json(br, {"id": "mi-brasil", "titulo": "Brasil"}, deflator=deflator)
     ultimo_br = j["meta"]["ultimo_ano"]
     gravar(saida / "mercado-interno" / "brasil.json", j)
     registrar("mi-brasil", "mercado-interno/brasil.json", ultimo_br)
 
     # Estados
     j_uf = _gerar_uf(dados.get("uf"), ultimo_br, {"fonte": FONTE, "periodicidade": "anual",
-                                                  "atualizado_em": _hoje()}, flag, deflator=deflator)
+                                                  "atualizado_em": _hoje()}, deflator=deflator)
     if j_uf:
         gravar(saida / "mercado-interno" / "uf.json", j_uf)
         registrar("mi-uf", "mercado-interno/uf.json", ultimo_br)
@@ -225,7 +224,7 @@ def gerar(dados: dict, polos: pd.DataFrame, demo: bool = False, saida=None, defl
         if ultimo is None:
             print(f"[AVISO] polo sem produção informada: {nome}")
             continue
-        jp = montar_json(p, {"id": f"mi-polo-{slug}", "titulo": nome, "n_municipios": len(cods), **flag},
+        jp = montar_json(p, {"id": f"mi-polo-{slug}", "titulo": nome, "n_municipios": len(cods)},
                          ranking=_ranking(muni, cods, int(ultimo)), deflator=deflator)
         caminho = f"mercado-interno/polos/{slug}.json"
         gravar(saida / caminho, jp)
@@ -244,7 +243,7 @@ def gerar(dados: dict, polos: pd.DataFrame, demo: bool = False, saida=None, defl
         anos = list(range(inicio, ultimo_br + 1))
         gravar(saida / "mercado-interno" / "polos-serie.json", {
             "meta": {"id": "mi-polos-serie", "titulo": "Volume produzido por polo", "fonte": FONTE,
-                     "periodicidade": "anual", "ultimo_ano": ultimo_br, "atualizado_em": _hoje(), **flag},
+                     "periodicidade": "anual", "ultimo_ano": ultimo_br, "atualizado_em": _hoje()},
             "unidade": "mil t", "anos": anos,
             "polos": [{"slug": slug, "nome": nome, "quantidade_mil_t": serie(s.reindex(anos))}
                       for slug, (nome, s) in sorted(series_polos.items(), key=lambda kv: kv[1][0])]})
@@ -268,7 +267,7 @@ def gerar(dados: dict, polos: pd.DataFrame, demo: bool = False, saida=None, defl
         it["lon"], it["lat"] = (ll if ll else (None, None))
     gravar(saida / "mercado-interno" / "municipios.json", {
         "meta": {"id": "mi-municipios", "titulo": "Municípios produtores", "fonte": FONTE,
-                 "periodicidade": "anual", "ultimo_ano": ultimo_br, "atualizado_em": _hoje(), **flag},
+                 "periodicidade": "anual", "ultimo_ano": ultimo_br, "atualizado_em": _hoje()},
         "unidades": {"ad": "ha", "ac": "ha", "q": "mil t", "v": "R$ milhões (valores nominais)"},
         "anos": anos_m, "municipios": mun_itens, "catalogo": catalogo,
         # fator para deixar o VBP em R$ do último ano (IGP-DI), usado no índice base 100 de um município
@@ -276,16 +275,16 @@ def gerar(dados: dict, polos: pd.DataFrame, demo: bool = False, saida=None, defl
         [valor(deflator.loc[ultimo_br] / deflator.loc[a], 5) if a in deflator.index else None for a in anos_m]})
     registrar("mi-municipios", "mercado-interno/municipios.json", ultimo_br)
     gravar(saida / "mercado-interno" / "municipios-demais.json", {
-        "meta": {"id": "mi-municipios-demais", "titulo": "Demais municípios produtores", "fonte": FONTE, **flag},
+        "meta": {"id": "mi-municipios-demais", "titulo": "Demais municípios produtores", "fonte": FONTE},
         "anos": anos_m, "municipios": mun_demais})
 
     ano_m, itens = _top_municipios(muni, polos, coords)
     if itens:
         gravar(saida / "mercado-interno" / "top-municipios.json", {
             "meta": {"id": "mi-top-municipios", "titulo": "Principais municípios produtores", "fonte": FONTE,
-                     "periodicidade": "anual", "ultimo_ano": ano_m, "atualizado_em": _hoje(), **flag},
+                     "periodicidade": "anual", "ultimo_ano": ano_m, "atualizado_em": _hoje()},
             "unidade": "mil t", "municipios": itens})
         registrar("mi-top-municipios", "mercado-interno/top-municipios.json", ano_m)
 
-    manifest.atualizar("mi-", datasets, demo=demo, saida=saida)
+    manifest.atualizar("mi-", datasets, saida=saida)
     print(f"JSON gravados em {saida} ({len(datasets)} arquivos de dados)")

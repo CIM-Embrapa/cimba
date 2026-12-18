@@ -56,12 +56,11 @@ def test_mundo_kpis_ranking_e_fatias():
 
 def test_manifest_preserva_outras_fontes(tmp_path):
     (tmp_path / "manifest.json").write_text(json.dumps(
-        {"gerado_em": "2026-01-01", "demo": False, "datasets": [{"id": "mi-brasil", "atualizado_em": "2026-01-01"}]}),
+        {"gerado_em": "2026-01-01", "datasets": [{"id": "mi-brasil", "atualizado_em": "2026-01-01"}]}),
         encoding="utf-8")
     manifest.atualizar("me-", [{"id": "me-mundo"}], saida=tmp_path)
     m = json.loads((tmp_path / "manifest.json").read_text(encoding="utf-8"))
     assert [d["id"] for d in m["datasets"]] == ["mi-brasil", "me-mundo"]
-    assert m["demo"] is False
 
 
 def test_validacao_faostat_pega_paises_maiores_que_mundo():

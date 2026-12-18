@@ -95,7 +95,7 @@ def _comercio_do_ano(com: pd.DataFrame, ano: int) -> dict:
     }
 
 
-def montar_mundo(prod: pd.DataFrame, com: pd.DataFrame, fonte_atualizada: dict, demo: bool = False) -> dict:
+def montar_mundo(prod: pd.DataFrame, com: pd.DataFrame, fonte_atualizada: dict) -> dict:
     """prod/com: tabelas largas do FAOSTAT já com a coluna 'nome' (português)."""
     mundo_p = prod[prod["cod_fao"] == config.FAOSTAT_MUNDO].dropna(subset=["producao"])
     ano_p = int(mundo_p["ano"].max())
@@ -107,7 +107,7 @@ def montar_mundo(prod: pd.DataFrame, com: pd.DataFrame, fonte_atualizada: dict, 
     return {
         "meta": {"id": "me-mundo", "titulo": "Mercado Externo · Mundo", "fonte": FONTE, "periodicidade": "anual",
                  "ultimo_ano": ano_p, "ultimo_ano_comercio": ano_c, "atualizado_em": manifest.hoje(),
-                 "fonte_atualizada_em": fonte_atualizada, **({"demo": True} if demo else {})},
+                 "fonte_atualizada_em": fonte_atualizada},
         "unidades": {"area_colhida_mil_ha": "mil ha", "producao_mil_t": "mil t", "produtividade": "t/ha"},
         "producao": {
             "anos": anos,
@@ -127,14 +127,14 @@ def montar_mundo(prod: pd.DataFrame, com: pd.DataFrame, fonte_atualizada: dict, 
     }
 
 
-def gerar(prod: pd.DataFrame, com: pd.DataFrame, fonte_atualizada: dict, demo: bool = False, saida=None):
+def gerar(prod: pd.DataFrame, com: pd.DataFrame, fonte_atualizada: dict, saida=None):
     saida = saida or config.OUT
-    j = montar_mundo(prod, com, fonte_atualizada, demo)
+    j = montar_mundo(prod, com, fonte_atualizada)
     caminho = "mercado-externo/mundo.json"
     gravar(saida / caminho, j)
     manifest.atualizar("me-mundo", [{"id": "me-mundo", "caminho": caminho, "fonte": FONTE, "periodicidade": "anual",
                                 "ultimo_ano": j["meta"]["ultimo_ano"],
                                 "ultimo_ano_comercio": j["meta"]["ultimo_ano_comercio"],
-                                "fonte_atualizada_em": fonte_atualizada}], demo=demo, saida=saida)
+                                "fonte_atualizada_em": fonte_atualizada}], saida=saida)
     print(f"JSON gravado: {saida / caminho}")
     return j

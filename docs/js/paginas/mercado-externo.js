@@ -50,7 +50,7 @@ async function iniciar() {
   desenharComercio();
 }
 
-const fonte = () => `${fonteCIMBA('FAOSTAT (FAO/ONU)')}${mundo.meta.demo ? ' Dados de demonstração.' : ''}`;
+const fonte = () => `${fonteCIMBA('FAOSTAT (FAO/ONU)')}`;
 
 /** Filtro (select) que fica ao lado do título e da descrição de uma seção. */
 const filtroSecao = (id, rotulo, opcoes) => `<div class="filtro"><label for="${id}">${rotulo}</label>

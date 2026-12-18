@@ -71,6 +71,5 @@ export function seloNoMenu(selo) {
   const el = document.querySelector('.menu-selo');
   if (!el || !selo) return;
   el.textContent = selo.texto;
-  el.classList.toggle('demo', !!selo.demo);
   el.hidden = false;
 }

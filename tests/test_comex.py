@@ -50,9 +50,9 @@ def test_paises_ordenados_com_soma_de_produtos():
 
 
 def test_manifest_preserva_mundo(tmp_path):
-    (tmp_path / "manifest.json").write_text(json.dumps({"gerado_em": "2026-12-08", "demo": False, "datasets": [
-        {"id": "me-mundo", "atualizado_em": "2026-12-08", "demo": False},
-        {"id": "mi-brasil", "atualizado_em": "2026-12-07", "demo": False}]}), encoding="utf-8")
+    (tmp_path / "manifest.json").write_text(json.dumps({"gerado_em": "2026-12-08", "datasets": [
+        {"id": "me-mundo", "atualizado_em": "2026-12-08"},
+        {"id": "mi-brasil", "atualizado_em": "2026-12-07"}]}), encoding="utf-8")
     df = t.classificar(_bruto())
     comercio_brasil.gerar({"export": df, "import": df}, ATUALIZACAO, saida=tmp_path)
     m = manifest.ler(tmp_path)

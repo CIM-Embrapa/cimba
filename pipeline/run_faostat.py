@@ -14,7 +14,7 @@ from .validate import validar_faostat
 def fonte_publicada() -> dict:
     """Data dos arquivos bulk usados na última publicação REAL (do manifest), ou {}."""
     for d in manifest.ler().get("datasets", []):
-        if d.get("id") == "me-mundo" and not d.get("demo"):
+        if d.get("id") == "me-mundo":
             return d.get("fonte_atualizada_em") or {}
     return {}
 

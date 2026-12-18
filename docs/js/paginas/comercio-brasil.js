@@ -114,7 +114,7 @@ async function iniciar() {
   desenhar();
 }
 
-const fonte = () => `${fonteCIMBA('Comex Stat (MDIC/SECEX), valores FOB em US$ correntes')}${meta().demo ? ' Dados de demonstração.' : ''}`;
+const fonte = () => `${fonteCIMBA('Comex Stat (MDIC/SECEX), valores FOB em US$ correntes')}`;
 
 function montarEsqueleto() {
   raiz.innerHTML = `

@@ -14,7 +14,7 @@ from .validate import validar_comex
 def fonte_publicada() -> str | None:
     """Data da carga do Comex Stat usada na última publicação REAL (do manifest), ou None."""
     for d in manifest.ler().get("datasets", []):
-        if d.get("id") == "me-exportacoes" and not d.get("demo"):
+        if d.get("id") == "me-exportacoes":
             return d.get("fonte_atualizada_em")
     return None
 

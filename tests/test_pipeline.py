@@ -70,18 +70,27 @@ def test_validacao_pega_polo_maior_que_brasil():
         validar({"mun": muni, "br": br, "uf": br.iloc[0:0]}, polos)
 
 
-def test_demo_gera_json_valido(tmp_path):
-    from pipeline import demo
+def test_gera_json_valido(tmp_path):
+    """Fixture mínima de teste (não é dado do site): confere só a estrutura dos JSON gerados."""
     polos = pd.DataFrame({"polo": ["Teste"] * 3, "slug": ["teste"] * 3, "uf": ["BA"] * 3,
                           "municipio": ["A", "B", "C"], "cod_municipio": ["1", "2", "3"]})
-    dados = demo.gerar(polos)
+    anos = range(1994, 2026)
+
+    def painel(codigo, nome, fator):
+        return pd.DataFrame([{"codigo": codigo, "nome": nome, "ano": a, "area_destinada": 11.0 * fator,
+                              "area_colhida": 10.0 * fator, "quantidade": 150.0 * fator, "vbp": 90.0 * fator}
+                             for a in anos])
+    mun = pd.concat([painel("1", "A", 1), painel("2", "B", 2), painel("3", "C", 3)], ignore_index=True)
+    uf = painel("29", "Bahia", 20)
+    dados = {"mun": mun, "br": painel("1", "Brasil", 100), "uf": uf,
+             "coords": {"1": (-40.0, -12.0), "2": (-41.0, -13.0), "3": (-42.0, -14.0)}}
     validar(dados, polos)
-    mercado_interno.gerar(dados, polos, demo=True, saida=tmp_path)
+    mercado_interno.gerar(dados, polos, saida=tmp_path)
     def sem_nan(x): raise ValueError(f"constante inválida no JSON: {x}")
     for arq in tmp_path.rglob("*.json"):
         json.loads(arq.read_text(encoding="utf-8"), parse_constant=sem_nan)
     j = json.loads((tmp_path / "mercado-interno" / "polos" / "teste.json").read_text(encoding="utf-8"))
-    assert len(j["anos"]) == len(j["series"]["produtividade"]) and j["meta"]["demo"] is True
+    assert len(j["anos"]) == len(j["series"]["produtividade"])
     assert j["indice_base100"]["anos"][0] == j["indice_base100"]["ano_base"]
 
 
@@ -132,9 +141,7 @@ def test_ultimo_ano_publicado(tmp_path):
     arq = tmp_path / "manifest.json"
     assert ultimo_ano_publicado(arq) is None                       # sem manifest
     ds = [{"id": "mi-brasil", "ultimo_ano": 2024}]
-    arq.write_text(json.dumps({"demo": True, "datasets": ds}), encoding="utf-8")
-    assert ultimo_ano_publicado(arq) is None                       # demo não conta
-    arq.write_text(json.dumps({"demo": False, "datasets": ds}), encoding="utf-8")
+    arq.write_text(json.dumps({"datasets": ds}), encoding="utf-8")
     assert ultimo_ano_publicado(arq) == 2024
 
 

@@ -18,24 +18,18 @@ def ler(saida=None) -> dict:
     return {"datasets": []}
 
 
-def atualizar(prefixo: str | tuple, novos: list, demo: bool = False, saida=None):
+def atualizar(prefixo: str | tuple, novos: list, saida=None):
     """Troca as entradas cujo id começa com `prefixo` (texto ou tupla de textos) por `novos` e mantém as demais.
-    Cada entrada recebe atualizado_em e demo; o topo guarda a data mais recente e
-    demo=True se QUALQUER conjunto ainda for fictício."""
+    Cada entrada recebe atualizado_em; o topo guarda a data mais recente."""
     saida = saida or config.OUT
     m = ler(saida)
     for d in novos:
         d.setdefault("atualizado_em", hoje())
-        d["demo"] = demo
     outros = [d for d in m.get("datasets", []) if not d.get("id", "").startswith(prefixo)]
     for d in outros:                             # manifest antigo, sem data por conjunto
         d.setdefault("atualizado_em", m.get("gerado_em", hoje()))
-    if m.get("demo") and outros and not any("demo" in d for d in outros):
-        for d in outros:                         # manifest antigo, sem demo por conjunto
-            d["demo"] = True
     datasets = outros + novos
     gravar(saida / "manifest.json", {
         "gerado_em": max(d.get("atualizado_em", hoje()) for d in datasets),
-        "demo": any(d.get("demo") for d in datasets),
         "datasets": datasets,
     })

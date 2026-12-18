@@ -3,17 +3,15 @@ import { NOME_COMPLETO } from '../config-site.js';
 import { seloNoMenu } from './navbar.js';
 
 /**
- * Texto do selo verde a partir do manifest.json (ou aviso de demonstração).
+ * Texto do selo verde a partir do manifest.json.
  * idDataset (opcional): usa a data, a periodicidade e o status do conjunto da página,
  * porque cada fonte tem seu próprio calendário (ex.: 'me-mundo', 'mi-brasil').
  */
 export function textoSelo(manifest, idDataset = 'mi-brasil') {
   if (!manifest) return null;
   const d = (manifest.datasets || []).find((x) => x.id === idDataset) || {};
-  const demo = d.demo ?? manifest.demo;
-  if (demo) return { texto: 'Dados de demonstração (fictícios)', demo: true };
   const data = d.atualizado_em || manifest.gerado_em;
-  return { texto: `Dados atualizados em ${dataBR(data)} · atualização ${d.periodicidade || 'anual'}`, demo: false };
+  return { texto: `Dados atualizados em ${dataBR(data)} · atualização ${d.periodicidade || 'anual'}` };
 }
 
 /**
@@ -37,7 +35,7 @@ export function montarCabecalho({ caminho = [], atual, titulo, subtitulo = '', s
     <div class="container">
       <div class="topo">
         <nav class="caminho" aria-label="Você está em">${trilha}</nav>
-        ${selo ? `<span class="selo${selo.demo ? ' demo' : ''}">${escapar(selo.texto)}</span>` : ''}
+        ${selo ? `<span class="selo">${escapar(selo.texto)}</span>` : ''}
       </div>
       <h1>${tituloHTML}</h1>
       ${subtitulo ? `<p class="sub">${escapar(subtitulo)}</p>` : ''}

@@ -59,7 +59,7 @@ def _paises(df: pd.DataFrame, produtos: list, vias: list) -> dict:
     return out
 
 
-def montar(df: pd.DataFrame, fluxo: str, atualizacao: dict | None = None, demo: bool = False) -> dict:
+def montar(df: pd.DataFrame, fluxo: str, atualizacao: dict | None = None) -> dict:
     """df: saída de transform.comex.classificar (ano, mes, produto, pais, via, fob, kg)."""
     ano_f, mes_f = _ultimo_mes(df, atualizacao)
     ano0 = config.COMEX_ANO_INICIAL
@@ -70,7 +70,7 @@ def montar(df: pd.DataFrame, fluxo: str, atualizacao: dict | None = None, demo: 
         "meta": {"id": f"me-{slug}", "titulo": f"Mercado Externo · {TITULOS[fluxo]}", "fluxo": fluxo,
                  "fonte": FONTE, "periodicidade": "mensal", "primeiro_ano": ano0, "ultimo_ano": ano_f,
                  "ultimo_mes": mes_f, "atualizado_em": manifest.hoje(),
-                 "fonte_atualizada_em": (atualizacao or {}).get("updated"), **({"demo": True} if demo else {})},
+                 "fonte_atualizada_em": (atualizacao or {}).get("updated")},
         "unidades": {"fob": "US$ FOB", "kg": "kg"},
         "produtos": [{"id": p, "nome": config.COMEX_PRODUTOS[p]["nome"], "ncm": config.COMEX_PRODUTOS[p]["ncm"]}
                      for p in produtos],
@@ -80,12 +80,12 @@ def montar(df: pd.DataFrame, fluxo: str, atualizacao: dict | None = None, demo: 
     }
 
 
-def gerar(dados: dict, atualizacao: dict | None, demo: bool = False, saida=None) -> dict:
+def gerar(dados: dict, atualizacao: dict | None, saida=None) -> dict:
     """dados = {'export': df, 'import': df}. Grava um JSON por fluxo e atualiza o manifest."""
     saida = saida or config.OUT
     entradas, saidas = [], {}
     for fluxo, df in dados.items():
-        j = montar(df, fluxo, atualizacao, demo)
+        j = montar(df, fluxo, atualizacao)
         caminho = f"mercado-externo/{config.COMEX_FLUXOS[fluxo]}.json"
         gravar(saida / caminho, j)
         print(f"JSON gravado: {saida / caminho}")
@@ -94,5 +94,5 @@ def gerar(dados: dict, atualizacao: dict | None, demo: bool = False, saida=None)
                          "ultimo_ano": j["meta"]["ultimo_ano"], "ultimo_mes": j["meta"]["ultimo_mes"],
                          "fonte_atualizada_em": j["meta"]["fonte_atualizada_em"]})
     # Troca só as entradas do Comex Stat: o me-mundo (FAOSTAT) continua como está.
-    manifest.atualizar(tuple(e["id"] for e in entradas), entradas, demo=demo, saida=saida)
+    manifest.atualizar(tuple(e["id"] for e in entradas), entradas, saida=saida)
     return saidas

@@ -34,5 +34,5 @@ def gerar(dados: dict, saida=None) -> list:
     gravar(arq_mun, {"meta": {"id": "mt-caged-municipios", "fonte": FONTE}, "municipios": dados.get("municipios", {})})
     entradas = [{"id": "mt-caged", "caminho": "mercado-trabalho/caged.json", "fonte": FONTE,
                  "periodicidade": "mensal", "ultimo_ano": dados["ultimo_ano"], "ultimo_mes": dados["ultimo_mes"]}]
-    manifest.atualizar("mt-", entradas, demo=False, saida=saida)
+    manifest.atualizar("mt-", entradas, saida=saida)
     return [arq, arq_mun]

@@ -74,7 +74,7 @@ async function iniciar() {
   atualizar();
 }
 
-const fonteTexto = () => `${fonteCIMBA('Produção Agrícola Municipal (PAM)/IBGE')}${manifest.demo ? ' Dados de demonstração (fictícios).' : ''}`;
+const fonteTexto = () => `${fonteCIMBA('Produção Agrícola Municipal (PAM)/IBGE')}`;
 
 function abasMetrica(id, atual, rotulo) {
   return `<div class="abas" id="${id}" role="group" aria-label="${rotulo}">
