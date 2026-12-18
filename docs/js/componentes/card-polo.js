@@ -5,7 +5,7 @@ import { mapaSatelite } from './mapa-satelite.js';
  * Card "Conheça o polo" (Figma 514:644). dados = { nome, apresentacao, n_municipios, ano, area, producao }.
  * Os indicadores População, IDHM e Principal variedade do Figma entram quando houver fonte de dados.
  */
-export function cardConhecaPolo({ nome, apresentacao, nMunicipios, ano, area, producao }) {
+export function cardConhecaPolo({ nome, apresentacao, nMunicipios, estab, ano, area, producao }) {
   const ind = (rotulo, valor, un = '') => `<div class="ind-polo"><span>${escapar(rotulo)}</span><b>${escapar(valor)}${un ? ` <small>${escapar(un)}</small>` : ''}</b></div>`;
   return `<section class="cartao card-polo" id="c-polo">
     <div class="card-polo-mapa">
@@ -18,10 +18,11 @@ export function cardConhecaPolo({ nome, apresentacao, nMunicipios, ano, area, pr
       <p class="texto">${escapar(apresentacao || '')}</p>
       <div class="inds-polo">
         ${ind('Municípios', nf(nMunicipios))}
+        ${estab ? ind(`Estabelecimentos com banana · ${estab.ano}`, nf(estab.estabelecimentos)) : ''}
         ${ano && area != null ? ind(`Área plantada · ${ano}`, nf(area), 'ha') : ''}
         ${ano && producao != null ? ind(`Produção · ${ano}`, nf(producao, producao < 100 ? 1 : 0), 'mil t') : ''}
       </div>
-      <p class="fonte">Fonte: IBGE (PAM e malhas municipais). Dados reprocessados pelo CIMBA.</p>
+      <p class="fonte">Fonte: IBGE (PAM, Censo Agropecuário 2017 e malhas municipais). Dados reprocessados pelo CIMBA.</p>
     </div>
   </section>`;
 }

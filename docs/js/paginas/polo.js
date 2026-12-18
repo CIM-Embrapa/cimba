@@ -39,8 +39,9 @@ export async function iniciarPolo(slug) {
   }
   mun = await getJSON('mercado-interno/municipios.json').catch(() => null);
   const municipiosDoPolo = mun ? mun.municipios.filter((m) => m.p === slug) : [];
-  const [catalogo, geo] = await Promise.all([
+  const [catalogo, censo, geo] = await Promise.all([
     getJSON('referencia/polos.json').catch(() => null),
+    getJSON('referencia/polos-censo.json').catch(() => null),
     getJSON('geo/polos-municipios.json').catch(() => null),
   ]);
   const ficha = catalogo?.polos.find((p) => p.slug === slug);
@@ -61,7 +62,7 @@ export async function iniciarPolo(slug) {
   raiz.innerHTML = `
     ${ficha?.apresentacao ? cardConhecaPolo({
     nome: polo.nome, apresentacao: ficha.apresentacao, nMunicipios: ficha.n_municipios, ano: d.anos[iUlt],
-    area: d.series.area_destinada[iUlt], producao: d.series.quantidade_mil_t[iUlt],
+    estab: censo?.polos[slug] || null, area: d.series.area_destinada[iUlt], producao: d.series.quantidade_mil_t[iUlt],
   }) : ''}
     <div id="kpis"></div>
     ${cartao({ titulo: 'Quem avançou e quem recuou na produção', subtitulo: ' ', corpo: '<div id="avanco"></div>', fonte, id: 'c-avanco' })}
