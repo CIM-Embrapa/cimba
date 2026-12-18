@@ -30,6 +30,8 @@ document.getElementById('conteudo').innerHTML = `
       <tbody>
         <tr><td>Produção Agrícola Municipal (PAM) · IBGE, SIDRA tabela 1613</td><td>Área destinada à colheita, área colhida, quantidade produzida, rendimento e valor da produção (banana, cacho)</td><td>Mercado Interno</td></tr>
         <tr><td>Planilha de polos (Embrapa)</td><td>Municípios de cada polo</td><td>Mercado Interno</td></tr>
+        <tr><td>Malha municipal · IBGE</td><td>Contornos dos municípios de cada polo, desenhados no mapa da apresentação do polo</td><td>Mercado Interno</td></tr>
+        <tr><td>World Imagery · Esri (Maxar, Earthstar Geographics)</td><td>Imagem de satélite de fundo do mapa da apresentação do polo</td><td>Mercado Interno</td></tr>
         <tr><td>Comex Stat · MDIC/SECEX</td><td>Exportações e importações brasileiras de banana (valor FOB e volume, por país e via de transporte)</td><td>Mercado Externo</td></tr>
         <tr><td>FAOSTAT · FAO/ONU</td><td>Produção (QCL) e comércio (TCL) mundiais de banana</td><td>Mercado Externo</td></tr>
         <tr><td>Novo CAGED · MTE/PDET (microdados)</td><td>Admissões, desligamentos, salários e perfil dos trabalhadores, CNAE 0133-4/02 (cultivo de banana)</td><td>Mercado de Trabalho</td></tr>
