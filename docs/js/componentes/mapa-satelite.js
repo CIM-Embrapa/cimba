@@ -15,7 +15,9 @@ export function mapaSatelite(el, geo, slug, { rotulosAte = 8 } = {}) {
   const foco = geo.features.filter((f) => f.properties.polo === slug);
   if (!foco.length) { el.innerHTML = '<div class="aviso-grafico">Mapa indisponível para este polo.</div>'; return null; }
 
-  const mapa = L.map(el, { scrollWheelZoom: false, attributionControl: true, zoomSnap: 0.25, minZoom: 5, maxZoom: 14 });
+  const mapa = L.map(el, { scrollWheelZoom: false, attributionControl: false, zoomSnap: 0.25, minZoom: 5, maxZoom: 14 });
+  // Sem o prefixo "Leaflet"; o crédito da imagem (exigido pela Esri) fica pequeno, no canto.
+  L.control.attribution({ prefix: false }).addTo(mapa);
   L.tileLayer(URL_SATELITE, { attribution: CREDITO_SATELITE, maxZoom: 14 }).addTo(mapa);
 
   const estilo = (cor, opac) => ({ color: '#fff', weight: 1, fillColor: cor, fillOpacity: opac });

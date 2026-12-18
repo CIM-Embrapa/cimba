@@ -10,7 +10,7 @@ export function cardConhecaPolo({ nome, apresentacao, nMunicipios, ano, area, pr
   return `<section class="cartao card-polo" id="c-polo">
     <div class="card-polo-mapa">
       <div class="mapa-polo" id="mapa-polo"></div>
-      <p class="fonte">Imagem de satélite (Esri) e contornos municipais (IBGE) · passe o mouse sobre um município para ver o nome</p>
+      <p class="fonte">Imagem de satélite (Esri) e contornos municipais (IBGE)</p>
     </div>
     <div class="card-polo-texto">
       <p class="sobrancelha">APRESENTAÇÃO DO POLO</p>
