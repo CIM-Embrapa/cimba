@@ -47,7 +47,7 @@ POLOS_ESPERADOS = [
     "Centro Goiano", 
     "Delfinópolis",
     "Jacinto Machado",
-    "Limoeiro do Norte", "Linhares", 
+    "Limoeiro do Norte", "Linhares", "Missão Velha", 
     "Norte de Minas Gerais", "Norte de Santa Catarina",
     "Sudoeste Paraense", 
     "Vale do Ribeira", "Vale do São Francisco", "Vicência",

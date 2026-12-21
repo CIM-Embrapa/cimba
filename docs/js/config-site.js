@@ -38,6 +38,7 @@ export const POLOS = [
   { slug: 'jacinto-machado', nome: 'Jacinto Machado', estado: 'Santa Catarina e Rio Grande do Sul', cor: '#8fbfb0' },
   { slug: 'limoeiro-do-norte', nome: 'Limoeiro do Norte', estado: 'Ceará', cor: '#a8b820' },
   { slug: 'linhares', nome: 'Linhares', estado: 'Espírito Santo', cor: '#7b5ea7' },
+  { slug: 'missao-velha', nome: 'Missão Velha', estado: 'Ceará', cor: '#e6a8d7' },
   { slug: 'norte-de-minas-gerais', nome: 'Norte de Minas Gerais', estado: 'Minas Gerais', cor: '#4a96d2' },
   { slug: 'norte-de-santa-catarina', nome: 'Norte de Santa Catarina', estado: 'Santa Catarina', cor: '#ffcd1c' },
   { slug: 'sudoeste-paraense', nome: 'Sudoeste Paraense', estado: 'Pará', cor: '#8a4b14' },
