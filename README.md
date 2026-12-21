@@ -24,7 +24,7 @@ cimba/
 │   ├── js/ e css/        Páginas, componentes, gráficos e estilos
 │   ├── img/              Imagens e logos
 │   └── data/             JSON gerados pelo pipeline (o site só lê daqui)
-├── pipeline/             Extração, tratamento e exportação dos dados (veja pipeline/README.md)
+├── pipeline/             Extração, tratamento e exportação dos dados (veja pipeline/README_pipe.md)
 ├── data/
 │   ├── raw/              Dados brutos (parte vai para o git, parte é ignorada)
 │   ├── caged/            Recortes do Novo CAGED para a CNAE da banana
@@ -41,7 +41,7 @@ Fontes oficiais ──► pipeline (Python) ──► docs/data/*.json ──►
  planilhas)         valida e exporta                            mapas no navegador
 ```
 
-A documentação completa de cada etapa está em **[pipeline/README.md](pipeline/README.md)**.
+A documentação completa de cada etapa está em **[pipeline/README_pipe.md](pipeline/README_pipe.md)**.
 
 ## Atualização dos dados
 
@@ -66,7 +66,7 @@ python -m pytest -q
 python -m pipeline.run_all --demo
 ```
 
-O modo `--demo` gera dados **fictícios** do Mercado Interno, sem internet, só para ver o site funcionando. Os comandos de cada fonte estão em [pipeline/README.md](pipeline/README.md).
+O modo `--demo` gera dados **fictícios** do Mercado Interno, sem internet, só para ver o site funcionando. Os comandos de cada fonte estão em [pipeline/README_pipe.md](pipeline/README_pipe.md).
 
 Para ver o site, sirva a pasta `docs/` com qualquer servidor estático. Abrir o `index.html` direto do disco não funciona, porque o navegador bloqueia a leitura dos JSON.
 
@@ -75,12 +75,6 @@ python -m http.server 8000 --directory docs
 ```
 
 Depois acesse `http://localhost:8000`.
-
-## Card "Conheça o polo"
-
-O texto de cada polo fica em `data/referencia/polos_apresentacao.csv` (colunas `slug` e `apresentacao`) e vai para `docs/data/referencia/polos.json` quando o pipeline do Mercado Interno roda.
-
-Os contornos do mini-mapa vêm da malha municipal do IBGE. Rode `python -m pipeline.run_malha_polos` sempre que mudar `data/referencia/polos.csv`. O comando gera `docs/data/geo/polos-municipios.json`.
 
 ## Licença
 
