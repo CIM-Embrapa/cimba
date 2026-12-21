@@ -1,13 +1,14 @@
 import { escapar } from '../formatadores.js';
+import { COR_POLO as CORES_POLOS } from '../config-site.js';
 
 // Mapa com imagem de satélite e contornos municipais (Leaflet). Reutilizável: card do polo e, depois, a aba "Mapa da Banana".
-export const COR_POLO = '#4a96d2';       // azul do Figma: municípios do polo em foco
-export const COR_VIZINHOS = '#f5c242';   // amarelo do Figma: municípios de outros polos
+export const COR_POLO = '#4a96d2';       // azul do Figma: cor padrão, se o polo não tiver cor na paleta (config-site.js)
+export const COR_VIZINHOS = '#f5c242';   // amarelo do Figma: município de outro polo sem cor na paleta (config-site.js)
 export const URL_SATELITE = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 export const CREDITO_SATELITE = 'Imagem: Esri, Maxar, Earthstar Geographics';
 
 /**
- * Desenha o mapa em `el`. geo = FeatureCollection de polos-municipios.json; slug = polo em foco (os demais ficam em amarelo).
+ * Desenha o mapa em `el`. geo = FeatureCollection de polos-municipios.json; slug = polo em foco (os demais aparecem mais claros, cada um na cor do seu polo).
  * Devolve o mapa Leaflet, ou null se a biblioteca não carregou.
  */
 export function mapaSatelite(el, geo, slug, { rotulosAte = 8 } = {}) {
@@ -22,15 +23,15 @@ export function mapaSatelite(el, geo, slug, { rotulosAte = 8 } = {}) {
 
   const estilo = (cor, opac) => ({ color: '#fff', weight: 1, fillColor: cor, fillOpacity: opac });
   const camada = (feicoes, cor, opac, emFoco) => L.geoJSON({ type: 'FeatureCollection', features: feicoes }, {
-    style: () => estilo(cor, opac),
+    style: (f) => estilo(typeof cor === 'function' ? cor(f) : cor, opac),
     onEachFeature: (f, l) => {
       if (emFoco) l.bindTooltip(escapar(f.properties.nome), { permanent: true, direction: 'center', className: 'rot-mapa' });
       else l.bindTooltip(`${escapar(f.properties.nome)} · ${escapar(f.properties.uf)}`, { sticky: true, direction: 'top', className: 'rot-mapa-dica' });
     },
   }).addTo(mapa);
 
-  camada(geo.features.filter((f) => f.properties.polo !== slug), COR_VIZINHOS, 0.45, false).bringToBack();
-  const doPolo = camada(foco, COR_POLO, 0.6, true);
+  camada(geo.features.filter((f) => f.properties.polo !== slug), (f) => CORES_POLOS[f.properties.polo] || COR_VIZINHOS, 0.45, false).bringToBack();
+  const doPolo = camada(foco, CORES_POLOS[slug] || COR_POLO, 0.6, true);   // cor do polo na paleta do Figma
   mapa.fitBounds(doPolo.getBounds(), { padding: [20, 20] });
   doPolo.eachLayer((l) => l.openTooltip());
 
