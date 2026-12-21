@@ -35,6 +35,7 @@ export const POLOS = [
   { slug: 'bom-jesus-da-lapa', nome: 'Bom Jesus da Lapa', estado: 'Bahia', cor: '#00979c' },
   { slug: 'centro-goiano', nome: 'Centro Goiano', estado: 'Goiás', cor: '#a3ccee' },
   { slug: 'delfinopolis', nome: 'Delfinópolis', estado: 'Minas Gerais', cor: '#f5a033' },
+  { slug: 'jacinto-machado', nome: 'Jacinto Machado', estado: 'Santa Catarina e Rio Grande do Sul', cor: '#8fbfb0' },
   { slug: 'limoeiro-do-norte', nome: 'Limoeiro do Norte', estado: 'Ceará', cor: '#a8b820' },
   { slug: 'linhares', nome: 'Linhares', estado: 'Espírito Santo', cor: '#7b5ea7' },
   { slug: 'norte-de-minas-gerais', nome: 'Norte de Minas Gerais', estado: 'Minas Gerais', cor: '#4a96d2' },
