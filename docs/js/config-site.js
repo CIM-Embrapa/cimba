@@ -30,21 +30,21 @@ export const VARIEDADES_BANANA = [
 
 // Polos do protótipo (a ordem é a do submenu). slug = nome do arquivo em data/mercado-interno/polos/
 export const POLOS = [
-  { slug: 'alto-do-rodrigues', nome: 'Alto do Rodrigues', estado: 'Rio Grande do Norte', cor: '#e2725b' },
-  { slug: 'baixo-sul-baiano', nome: 'Baixo Sul Baiano', estado: 'Bahia', cor: '#74b959' },
-  { slug: 'bom-jesus-da-lapa', nome: 'Bom Jesus da Lapa', estado: 'Bahia', cor: '#00979c' },
-  { slug: 'centro-goiano', nome: 'Centro Goiano', estado: 'Goiás', cor: '#a3ccee' },
-  { slug: 'delfinopolis', nome: 'Delfinópolis', estado: 'Minas Gerais', cor: '#f5a033' },
-  { slug: 'jacinto-machado', nome: 'Jacinto Machado', estado: 'Santa Catarina e Rio Grande do Sul', cor: '#8fbfb0' },
-  { slug: 'limoeiro-do-norte', nome: 'Limoeiro do Norte', estado: 'Ceará', cor: '#a8b820' },
-  { slug: 'linhares', nome: 'Linhares', estado: 'Espírito Santo', cor: '#7b5ea7' },
-  { slug: 'missao-velha', nome: 'Missão Velha', estado: 'Ceará', cor: '#e6a8d7' },
-  { slug: 'norte-de-minas-gerais', nome: 'Norte de Minas Gerais', estado: 'Minas Gerais', cor: '#4a96d2' },
-  { slug: 'norte-de-santa-catarina', nome: 'Norte de Santa Catarina', estado: 'Santa Catarina', cor: '#ffcd1c' },
-  { slug: 'sudoeste-paraense', nome: 'Sudoeste Paraense', estado: 'Pará', cor: '#8a4b14' },
-  { slug: 'vale-do-ribeira', nome: 'Vale do Ribeira', estado: 'São Paulo', cor: '#00773d' },
-  { slug: 'vale-do-sao-francisco', nome: 'Vale do São Francisco', estado: 'Bahia e Pernambuco', cor: '#b5517b' },
-  { slug: 'vicencia', nome: 'Vicência', estado: 'Pernambuco', cor: '#3c3c8c' },
+  { slug: 'alto-do-rodrigues', nome: 'Alto do Rodrigues', estado: 'Rio Grande do Norte', cor: '#f39325' },
+  { slug: 'baixo-sul-baiano', nome: 'Baixo Sul Baiano', estado: 'Bahia', cor: '#5e300c' },
+  { slug: 'bom-jesus-da-lapa', nome: 'Bom Jesus da Lapa', estado: 'Bahia', cor: '#914c15' },
+  { slug: 'centro-goiano', nome: 'Centro Goiano', estado: 'Goiás', cor: '#74b959' },
+  { slug: 'delfinopolis', nome: 'Delfinópolis', estado: 'Minas Gerais', cor: '#3675b1' },
+  { slug: 'jacinto-machado', nome: 'Jacinto Machado', estado: 'Santa Catarina e Rio Grande do Sul', cor: '#9c84c9' },
+  { slug: 'limoeiro-do-norte', nome: 'Limoeiro do Norte', estado: 'Ceará', cor: '#ffcd1c' },
+  { slug: 'linhares', nome: 'Linhares', estado: 'Espírito Santo', cor: '#6da0d0' },
+  { slug: 'missao-velha', nome: 'Missão Velha', estado: 'Ceará', cor: '#f5a623' },
+  { slug: 'norte-de-minas-gerais', nome: 'Norte de Minas Gerais', estado: 'Minas Gerais', cor: '#004993' },
+  { slug: 'norte-de-santa-catarina', nome: 'Norte de Santa Catarina', estado: 'Santa Catarina', cor: '#5b3f8f' },
+  { slug: 'sudoeste-paraense', nome: 'Sudoeste Paraense', estado: 'Pará', cor: '#03979d' },
+  { slug: 'vale-do-ribeira', nome: 'Vale do Ribeira', estado: 'São Paulo', cor: '#a3ccee' },
+  { slug: 'vale-do-sao-francisco', nome: 'Vale do São Francisco', estado: 'Bahia e Pernambuco', cor: '#b5531a' },
+  { slug: 'vicencia', nome: 'Vicência', estado: 'Pernambuco', cor: '#d96c1e' },
 ];
 export const COR_POLO = Object.fromEntries(POLOS.map((p) => [p.slug, p.cor]));
 // Primeiro ano exibido no Mercado Interno (a quantidade produzida da PAM só é comparável desde 2001).
